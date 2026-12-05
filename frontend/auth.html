@@ -1,0 +1,1234 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7ff">
+  <title>Bluebird — Login or Sign Up</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Noto+Nastaliq+Urdu:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      --background: #f5f7ff;
+      --surface: #ffffff;
+      --surface-soft: #edf1ff;
+      --text: #17213d;
+      --muted: #64708c;
+      --primary: #4b5fe2;
+      --primary-hover: #394bc9;
+      --primary-contrast: #ffffff;
+      --border: #e2e7f2;
+      --shadow: 0 22px 65px rgba(37, 52, 112, 0.13);
+      --error: #c83d54;
+      --success: #147c54;
+      --focus: rgba(75, 95, 226, 0.2);
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --background: #101426;
+      --surface: #191f34;
+      --surface-soft: #232b46;
+      --text: #f0f3ff;
+      --muted: #a9b2ce;
+      --primary: #8794ff;
+      --primary-hover: #a1aaff;
+      --primary-contrast: #11152a;
+      --border: #303955;
+      --shadow: 0 22px 65px rgba(0, 0, 0, 0.3);
+      --error: #ff8293;
+      --success: #78ddb3;
+      --focus: rgba(135, 148, 255, 0.25);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme]) {
+        color-scheme: dark;
+        --background: #101426;
+        --surface: #191f34;
+        --surface-soft: #232b46;
+        --text: #f0f3ff;
+        --muted: #a9b2ce;
+        --primary: #8794ff;
+        --primary-hover: #a1aaff;
+        --primary-contrast: #11152a;
+        --border: #303955;
+        --shadow: 0 22px 65px rgba(0, 0, 0, 0.3);
+        --error: #ff8293;
+        --success: #78ddb3;
+        --focus: rgba(135, 148, 255, 0.25);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      min-width: 320px;
+      min-height: 100%;
+    }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 50% 12%, color-mix(in srgb, var(--primary) 11%, transparent), transparent 42%),
+        var(--background);
+      color: var(--text);
+      font-family: "DM Sans", sans-serif;
+      line-height: 1.6;
+      transition: background-color 220ms ease, color 220ms ease;
+    }
+
+    html[lang="ur"] body,
+    html[lang="ur"] button,
+    html[lang="ur"] input,
+    html[lang="ur"] select {
+      font-family: "Noto Nastaliq Urdu", serif;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    a,
+    button,
+    select {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: 3px solid color-mix(in srgb, var(--primary) 55%, transparent);
+      outline-offset: 3px;
+    }
+
+    .page {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      width: min(1120px, calc(100% - 48px));
+      min-height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-inline: auto;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      transition: color 160ms ease;
+    }
+
+    .back-link:hover {
+      color: var(--primary);
+    }
+
+    .back-link svg {
+      width: 15px;
+      height: 15px;
+    }
+
+    html[dir="rtl"] .back-link svg {
+      transform: rotate(180deg);
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .icon-button {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      flex: 0 0 auto;
+      place-items: center;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .icon-button svg {
+      width: 17px;
+      height: 17px;
+    }
+
+    .language-select {
+      height: 38px;
+      padding: 0 27px 0 10px;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    .auth-main {
+      width: 100%;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      flex-direction: column;
+      justify-content: center;
+      padding: 30px 18px 58px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 22px;
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: -0.05em;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      background: var(--primary);
+      box-shadow: 0 7px 17px color-mix(in srgb, var(--primary) 27%, transparent);
+      color: var(--primary-contrast);
+      font-size: 20px;
+      line-height: 1;
+    }
+
+    .auth-card {
+      width: min(100%, 440px);
+      padding: 28px;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 4px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--background);
+    }
+
+    .tab {
+      min-height: 40px;
+      padding: 7px 12px;
+      border: 0;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 700;
+      transition: color 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
+    }
+
+    .tab[aria-selected="true"] {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: 0 2px 7px rgba(37, 52, 112, 0.1);
+    }
+
+    .auth-heading {
+      margin: 24px 0 4px;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.05em;
+      line-height: 1.35;
+    }
+
+    html[lang="ur"] .auth-heading {
+      line-height: 1.8;
+      letter-spacing: 0;
+    }
+
+    .auth-description {
+      margin: 0 0 22px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .forms-stage {
+      display: grid;
+    }
+
+    .auth-form {
+      min-width: 0;
+      grid-area: 1 / 1;
+      align-self: start;
+      max-height: 0;
+      overflow: hidden;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translateX(16px);
+      transition: max-height 280ms ease, opacity 210ms ease, transform 210ms ease, visibility 210ms;
+    }
+
+    .auth-form.is-active {
+      z-index: 1;
+      max-height: 1000px;
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateX(0);
+    }
+
+    .field {
+      margin-bottom: 15px;
+    }
+
+    .field-label {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .input-wrap {
+      position: relative;
+    }
+
+    .field-input {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--background);
+      color: var(--text);
+      font-size: 12px;
+      transition: border-color 150ms ease, box-shadow 150ms ease;
+    }
+
+    .field-input::placeholder {
+      color: var(--muted);
+      opacity: 0.72;
+    }
+
+    .field-input:focus {
+      border-color: var(--primary);
+      outline: none;
+      box-shadow: 0 0 0 3px var(--focus);
+    }
+
+    .field-input[aria-invalid="true"] {
+      border-color: var(--error);
+    }
+
+    .input-wrap.has-toggle .field-input {
+      padding-inline-end: 46px;
+    }
+
+    .password-toggle {
+      position: absolute;
+      top: 50%;
+      inset-inline-end: 8px;
+      width: 32px;
+      height: 32px;
+      display: grid;
+      place-items: center;
+      padding: 0;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      transform: translateY(-50%);
+    }
+
+    .password-toggle:hover {
+      background: var(--surface-soft);
+      color: var(--primary);
+    }
+
+    .password-toggle svg {
+      width: 17px;
+      height: 17px;
+    }
+
+    .field-error {
+      min-height: 0;
+      margin: 4px 0 0;
+      color: var(--error);
+      font-size: 10px;
+      line-height: 1.5;
+    }
+
+    .field-error:empty {
+      display: none;
+    }
+
+    .form-options {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 3px 0 18px;
+    }
+
+    .check-label {
+      display: inline-flex;
+      align-items: flex-start;
+      gap: 8px;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 11px;
+      line-height: 1.6;
+    }
+
+    .check-label input {
+      width: 15px;
+      height: 15px;
+      flex: 0 0 auto;
+      margin: 2px 0 0;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .forgot-link,
+    .switch-link {
+      color: var(--primary);
+      font-size: 11px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .forgot-link:hover,
+    .switch-link:hover {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .submit-button {
+      width: 100%;
+      min-height: 45px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 9px 16px;
+      border: 0;
+      border-radius: 10px;
+      background: var(--primary);
+      color: var(--primary-contrast);
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 700;
+      transition: background-color 160ms ease, transform 160ms ease, opacity 160ms ease;
+    }
+
+    .submit-button:hover:not(:disabled) {
+      background: var(--primary-hover);
+      transform: translateY(-1px);
+    }
+
+    .submit-button:disabled {
+      cursor: wait;
+      opacity: 0.76;
+    }
+
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid currentColor;
+      border-inline-end-color: transparent;
+      border-radius: 50%;
+      animation: spin 700ms linear infinite;
+    }
+
+    .spinner[hidden] {
+      display: none;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .password-meter {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin-top: 7px;
+    }
+
+    .meter-track {
+      height: 4px;
+      flex: 1;
+      overflow: hidden;
+      border-radius: 999px;
+      background: var(--border);
+    }
+
+    .meter-fill {
+      width: 0;
+      height: 100%;
+      border-radius: inherit;
+      background: var(--error);
+      transition: width 180ms ease, background-color 180ms ease;
+    }
+
+    .password-meter[data-strength="weak"] .meter-fill {
+      width: 33%;
+      background: var(--error);
+    }
+
+    .password-meter[data-strength="medium"] .meter-fill {
+      width: 66%;
+      background: #d78a28;
+    }
+
+    .password-meter[data-strength="strong"] .meter-fill {
+      width: 100%;
+      background: var(--success);
+    }
+
+    .strength-label {
+      min-width: 48px;
+      color: var(--muted);
+      font-size: 10px;
+      text-align: end;
+    }
+
+    .password-meter[data-strength="weak"] .strength-label {
+      color: var(--error);
+    }
+
+    .password-meter[data-strength="medium"] .strength-label {
+      color: #b8751d;
+    }
+
+    .password-meter[data-strength="strong"] .strength-label {
+      color: var(--success);
+    }
+
+    .form-message {
+      min-height: 0;
+      margin: 10px 0 0;
+      font-size: 11px;
+      line-height: 1.55;
+    }
+
+    .form-message:empty {
+      display: none;
+    }
+
+    .form-message.is-error {
+      color: var(--error);
+    }
+
+    .form-message.is-success {
+      color: var(--success);
+    }
+
+    .form-message.is-info {
+      color: var(--muted);
+    }
+
+    .form-switch {
+      margin: 19px 0 0;
+      color: var(--muted);
+      font-size: 11px;
+      text-align: center;
+    }
+
+    .terms-field {
+      margin: 2px 0 5px;
+    }
+
+    .terms-field .field-error {
+      padding-inline-start: 23px;
+    }
+
+    .footer-note {
+      padding: 0 18px 18px;
+      color: var(--muted);
+      font-size: 10px;
+      text-align: center;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      clip-path: inset(50%);
+      border: 0;
+    }
+
+    @media (max-width: 520px) {
+      .topbar {
+        width: calc(100% - 32px);
+        min-height: 64px;
+      }
+
+      .auth-main {
+        justify-content: flex-start;
+        padding: 25px 16px 42px;
+      }
+
+      .auth-card {
+        padding: 22px 19px;
+        border-radius: 17px;
+      }
+
+      .brand {
+        margin-bottom: 17px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <a class="back-link" href="index.html" data-i18n-aria="nav.backHome">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M19 12H5m7 7-7-7 7-7"></path>
+        </svg>
+        <span data-i18n="nav.backHome">Back to Home</span>
+      </a>
+      <div class="toolbar">
+        <button class="icon-button" id="theme-toggle" type="button" aria-label="Switch to dark theme">
+          <svg id="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg>
+        </button>
+        <label class="sr-only" for="language-select" data-i18n="nav.languageLabel">Choose language</label>
+        <select class="language-select" id="language-select" aria-label="Choose language" data-i18n-aria="nav.languageLabel">
+          <option value="en">English</option>
+          <option value="ur">اردو</option>
+        </select>
+      </div>
+    </header>
+
+    <main class="auth-main">
+      <a class="brand" href="index.html" data-i18n-aria="nav.brandHome">
+        <span class="brand-mark" aria-hidden="true">B</span>
+        <span>Bluebird</span>
+      </a>
+
+      <section class="auth-card" aria-labelledby="auth-title">
+        <div class="tabs" role="tablist" aria-label="Account access" data-i18n-aria="nav.accountAccess">
+          <button class="tab" id="login-tab" type="button" role="tab" aria-selected="true" aria-controls="login-form" data-view="login" data-i18n="tabs.login">Login</button>
+          <button class="tab" id="signup-tab" type="button" role="tab" aria-selected="false" aria-controls="signup-form" data-view="signup" data-i18n="tabs.signup">Sign Up</button>
+        </div>
+
+        <h1 class="auth-heading" id="auth-title" data-i18n="login.title">Welcome back</h1>
+        <p class="auth-description" id="auth-description" data-i18n="login.description">Enter your details to sign in to your account.</p>
+
+        <div class="forms-stage">
+          <form class="auth-form is-active" id="login-form" aria-labelledby="login-tab" novalidate>
+            <div class="field">
+              <label class="field-label" for="login-email" data-i18n="fields.email">Email address</label>
+              <input class="field-input" id="login-email" name="email" type="email" autocomplete="email" required data-i18n-placeholder="placeholders.email" placeholder="you@example.com" aria-describedby="login-email-error">
+              <p class="field-error" id="login-email-error" aria-live="polite"></p>
+            </div>
+            <div class="field">
+              <label class="field-label" for="login-password" data-i18n="fields.password">Password</label>
+              <div class="input-wrap has-toggle">
+                <input class="field-input" id="login-password" name="password" type="password" autocomplete="current-password" required data-i18n-placeholder="placeholders.loginPassword" placeholder="Enter your password" aria-describedby="login-password-error">
+                <button class="password-toggle" type="button" data-password-toggle="login-password" aria-label="Show password" data-i18n-aria="password.show">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M2.5 12s3.3-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.3 6.5-9.5 6.5S2.5 12 2.5 12Z"></path>
+                    <circle cx="12" cy="12" r="2.7"></circle>
+                  </svg>
+                </button>
+              </div>
+              <p class="field-error" id="login-password-error" aria-live="polite"></p>
+            </div>
+
+            <div class="form-options">
+              <label class="check-label">
+                <input id="remember-me" name="remember" type="checkbox">
+                <span data-i18n="login.remember">Remember me</span>
+              </label>
+              <a class="forgot-link" id="forgot-link" href="#forgot" data-i18n="login.forgot">Forgot password?</a>
+            </div>
+
+            <button class="submit-button" type="submit">
+              <span class="button-label" data-i18n="login.submit">Login</span>
+              <span class="spinner" hidden aria-hidden="true"></span>
+            </button>
+            <p class="form-message" id="login-message" role="status" aria-live="polite"></p>
+            <p class="form-switch">
+              <span data-i18n="login.noAccount">Don’t have an account?</span>
+              <button class="switch-link" type="button" data-switch-to="signup" data-i18n="tabs.signup">Sign Up</button>
+            </p>
+          </form>
+
+          <form class="auth-form" id="signup-form" aria-labelledby="signup-tab" aria-hidden="true" novalidate>
+            <div class="field">
+              <label class="field-label" for="signup-name" data-i18n="fields.fullName">Full name</label>
+              <input class="field-input" id="signup-name" name="name" type="text" autocomplete="name" required data-i18n-placeholder="placeholders.name" placeholder="Your full name" aria-describedby="signup-name-error">
+              <p class="field-error" id="signup-name-error" aria-live="polite"></p>
+            </div>
+            <div class="field">
+              <label class="field-label" for="signup-email" data-i18n="fields.email">Email address</label>
+              <input class="field-input" id="signup-email" name="email" type="email" autocomplete="email" required data-i18n-placeholder="placeholders.email" placeholder="you@example.com" aria-describedby="signup-email-error">
+              <p class="field-error" id="signup-email-error" aria-live="polite"></p>
+            </div>
+            <div class="field">
+              <label class="field-label" for="signup-password" data-i18n="fields.password">Password</label>
+              <div class="input-wrap has-toggle">
+                <input class="field-input" id="signup-password" name="password" type="password" autocomplete="new-password" required data-i18n-placeholder="placeholders.password" placeholder="Create a password" aria-describedby="signup-password-error">
+                <button class="password-toggle" type="button" data-password-toggle="signup-password" aria-label="Show password" data-i18n-aria="password.show">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M2.5 12s3.3-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.3 6.5-9.5 6.5S2.5 12 2.5 12Z"></path>
+                    <circle cx="12" cy="12" r="2.7"></circle>
+                  </svg>
+                </button>
+              </div>
+              <div class="password-meter" id="password-meter" aria-live="polite">
+                <div class="meter-track" aria-hidden="true"><div class="meter-fill"></div></div>
+                <span class="strength-label" id="strength-label" data-i18n="strength.empty">Strength</span>
+              </div>
+              <p class="field-error" id="signup-password-error" aria-live="polite"></p>
+            </div>
+            <div class="field">
+              <label class="field-label" for="signup-confirm" data-i18n="fields.confirmPassword">Confirm password</label>
+              <div class="input-wrap has-toggle">
+                <input class="field-input" id="signup-confirm" name="confirmPassword" type="password" autocomplete="new-password" required data-i18n-placeholder="placeholders.confirmPassword" placeholder="Enter your password again" aria-describedby="signup-confirm-error">
+                <button class="password-toggle" type="button" data-password-toggle="signup-confirm" aria-label="Show password" data-i18n-aria="password.show">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M2.5 12s3.3-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.3 6.5-9.5 6.5S2.5 12 2.5 12Z"></path>
+                    <circle cx="12" cy="12" r="2.7"></circle>
+                  </svg>
+                </button>
+              </div>
+              <p class="field-error" id="signup-confirm-error" aria-live="polite"></p>
+            </div>
+
+            <div class="field terms-field">
+              <label class="check-label" for="terms">
+                <input id="terms" name="terms" type="checkbox" aria-describedby="signup-terms-error">
+                <span data-i18n="signup.terms">I agree to the Terms &amp; Conditions.</span>
+              </label>
+              <p class="field-error" id="signup-terms-error" aria-live="polite"></p>
+            </div>
+
+            <button class="submit-button" type="submit">
+              <span class="button-label" data-i18n="signup.submit">Create Account</span>
+              <span class="spinner" hidden aria-hidden="true"></span>
+            </button>
+            <p class="form-message" id="signup-message" role="status" aria-live="polite"></p>
+            <p class="form-switch">
+              <span data-i18n="signup.hasAccount">Already have an account?</span>
+              <button class="switch-link" type="button" data-switch-to="login" data-i18n="tabs.login">Login</button>
+            </p>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer-note" data-i18n="footer.note">A simple, secure way to get started.</footer>
+  </div>
+
+  <script>
+    const translations = {
+      en: {
+        "page.title": "Bluebird — Login or Sign Up",
+        "nav.backHome": "Back to Home",
+        "nav.brandHome": "Bluebird home",
+        "nav.languageLabel": "Choose language",
+        "nav.accountAccess": "Account access",
+        "nav.themeToDark": "Switch to dark theme",
+        "nav.themeToLight": "Switch to light theme",
+        "tabs.login": "Login",
+        "tabs.signup": "Sign Up",
+        "login.title": "Welcome back",
+        "login.description": "Enter your details to sign in to your account.",
+        "login.remember": "Remember me",
+        "login.forgot": "Forgot password?",
+        "login.submit": "Login",
+        "login.submitting": "Signing in...",
+        "login.noAccount": "Don’t have an account?",
+        "login.success": "You’re signed in for this demo.",
+        "login.forgotMessage": "Password reset can be connected to your account service.",
+        "signup.title": "Create your account",
+        "signup.description": "A few details and you’ll be ready to go.",
+        "signup.submit": "Create Account",
+        "signup.submitting": "Creating account...",
+        "signup.terms": "I agree to the Terms & Conditions.",
+        "signup.hasAccount": "Already have an account?",
+        "signup.success": "Your account is ready for this demo.",
+        "fields.fullName": "Full name",
+        "fields.email": "Email address",
+        "fields.password": "Password",
+        "fields.confirmPassword": "Confirm password",
+        "placeholders.name": "Your full name",
+        "placeholders.email": "you@example.com",
+        "placeholders.password": "Create a password",
+        "placeholders.loginPassword": "Enter your password",
+        "placeholders.confirmPassword": "Enter your password again",
+        "password.show": "Show password",
+        "password.hide": "Hide password",
+        "strength.empty": "Strength",
+        "strength.weak": "Weak",
+        "strength.medium": "Medium",
+        "strength.strong": "Strong",
+        "errors.nameRequired": "Please enter your full name.",
+        "errors.emailRequired": "Please enter your email address.",
+        "errors.emailInvalid": "Enter a valid email address.",
+        "errors.passwordRequired": "Please enter your password.",
+        "errors.passwordShort": "Password must be at least 8 characters.",
+        "errors.confirmRequired": "Please confirm your password.",
+        "errors.passwordMismatch": "Passwords do not match.",
+        "errors.termsRequired": "Please agree to the Terms & Conditions.",
+        "footer.note": "A simple, secure way to get started."
+      },
+      ur: {
+        "page.title": "بلیو برڈ — لاگ اِن یا اکاؤنٹ بنائیں",
+        "nav.backHome": "صفحۂ اول پر واپس جائیں",
+        "nav.brandHome": "بلیو برڈ، صفحۂ اول",
+        "nav.languageLabel": "زبان منتخب کریں",
+        "nav.accountAccess": "اکاؤنٹ تک رسائی",
+        "nav.themeToDark": "تاریک تھیم اختیار کریں",
+        "nav.themeToLight": "روشن تھیم اختیار کریں",
+        "tabs.login": "لاگ اِن",
+        "tabs.signup": "سائن اَپ",
+        "login.title": "واپس آنے پر خوش آمدید",
+        "login.description": "اپنے اکاؤنٹ میں داخل ہونے کے لیے تفصیلات درج کریں۔",
+        "login.remember": "مجھے یاد رکھیں",
+        "login.forgot": "پاس ورڈ بھول گئے؟",
+        "login.submit": "لاگ اِن",
+        "login.submitting": "لاگ اِن ہو رہا ہے...",
+        "login.noAccount": "کیا آپ کا اکاؤنٹ نہیں ہے؟",
+        "login.success": "ڈیمو میں آپ لاگ اِن ہو گئے ہیں۔",
+        "login.forgotMessage": "پاس ورڈ کی بحالی کو آپ کی اکاؤنٹ سروس سے منسلک کیا جا سکتا ہے۔",
+        "signup.title": "اپنا اکاؤنٹ بنائیں",
+        "signup.description": "چند تفصیلات درج کریں اور آپ تیار ہیں۔",
+        "signup.submit": "اکاؤنٹ بنائیں",
+        "signup.submitting": "اکاؤنٹ بنایا جا رہا ہے...",
+        "signup.terms": "میں شرائط و ضوابط سے اتفاق کرتا/کرتی ہوں۔",
+        "signup.hasAccount": "کیا آپ کا پہلے سے اکاؤنٹ ہے؟",
+        "signup.success": "ڈیمو کے لیے آپ کا اکاؤنٹ تیار ہے۔",
+        "fields.fullName": "پورا نام",
+        "fields.email": "ای میل پتہ",
+        "fields.password": "پاس ورڈ",
+        "fields.confirmPassword": "پاس ورڈ کی تصدیق",
+        "placeholders.name": "اپنا پورا نام درج کریں",
+        "placeholders.email": "you@example.com",
+        "placeholders.password": "پاس ورڈ بنائیں",
+        "placeholders.loginPassword": "اپنا پاس ورڈ درج کریں",
+        "placeholders.confirmPassword": "پاس ورڈ دوبارہ درج کریں",
+        "password.show": "پاس ورڈ دکھائیں",
+        "password.hide": "پاس ورڈ چھپائیں",
+        "strength.empty": "مضبوطی",
+        "strength.weak": "کمزور",
+        "strength.medium": "درمیانہ",
+        "strength.strong": "مضبوط",
+        "errors.nameRequired": "براہِ کرم اپنا پورا نام درج کریں۔",
+        "errors.emailRequired": "براہِ کرم اپنا ای میل پتہ درج کریں۔",
+        "errors.emailInvalid": "درست ای میل پتہ درج کریں۔",
+        "errors.passwordRequired": "براہِ کرم اپنا پاس ورڈ درج کریں۔",
+        "errors.passwordShort": "پاس ورڈ کم از کم 8 حروف کا ہونا چاہیے۔",
+        "errors.confirmRequired": "براہِ کرم پاس ورڈ کی تصدیق کریں۔",
+        "errors.passwordMismatch": "دونوں پاس ورڈ ایک جیسے نہیں ہیں۔",
+        "errors.termsRequired": "براہِ کرم شرائط و ضوابط سے اتفاق کریں۔",
+        "footer.note": "آغاز کا ایک سادہ اور محفوظ طریقہ۔"
+      }
+    };
+
+    const root = document.documentElement;
+    const themeToggle = document.getElementById("theme-toggle");
+    const themeIcon = document.getElementById("theme-icon");
+    const languageSelect = document.getElementById("language-select");
+    const title = document.getElementById("auth-title");
+    const description = document.getElementById("auth-description");
+    const loginForm = document.getElementById("login-form");
+    const signupForm = document.getElementById("signup-form");
+    const passwordMeter = document.getElementById("password-meter");
+    const strengthLabel = document.getElementById("strength-label");
+    let activeView = "login";
+    let language = localStorage.getItem("bluebird-language") === "ur" ? "ur" : "en";
+
+    function t(key) {
+      return translations[language][key];
+    }
+
+    function currentTheme() {
+      return root.dataset.theme || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    }
+
+    function setTheme(theme) {
+      root.dataset.theme = theme;
+      localStorage.setItem("bluebird-theme", theme);
+      updateThemeControl();
+    }
+
+    function updateThemeControl() {
+      const dark = currentTheme() === "dark";
+      themeToggle.setAttribute("aria-label", t(dark ? "nav.themeToLight" : "nav.themeToDark"));
+      themeIcon.innerHTML = dark
+        ? '<path d="M20.2 15.4A8.6 8.6 0 0 1 8.6 3.8 8.6 8.6 0 1 0 20.2 15.4Z"></path>'
+        : '<circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path>';
+    }
+
+    function translatePage(nextLanguage) {
+      language = nextLanguage === "ur" ? "ur" : "en";
+      root.lang = language;
+      root.dir = language === "ur" ? "rtl" : "ltr";
+      document.title = t("page.title");
+      document.querySelectorAll("[data-i18n]").forEach((element) => {
+        element.textContent = t(element.dataset.i18n);
+      });
+      document.querySelectorAll("[data-i18n-placeholder]").forEach((element) => {
+        element.placeholder = t(element.dataset.i18nPlaceholder);
+      });
+      document.querySelectorAll("[data-i18n-aria]").forEach((element) => {
+        const key = element.dataset.i18nAria;
+        if (element.matches("[data-password-toggle]")) {
+          const input = document.getElementById(element.dataset.passwordToggle);
+          element.setAttribute("aria-label", t(input.type === "password" ? "password.show" : "password.hide"));
+        } else if (element === themeToggle) {
+          updateThemeControl();
+        } else {
+          element.setAttribute("aria-label", t(key));
+        }
+      });
+      document.querySelectorAll("[data-error-key]").forEach((element) => {
+        element.textContent = t(element.dataset.errorKey);
+      });
+      document.querySelectorAll("[data-message-key]").forEach((element) => {
+        element.textContent = t(element.dataset.messageKey);
+      });
+      document.querySelectorAll(".submit-button").forEach((button) => {
+        const isSignup = button.form === signupForm;
+        const idleKey = isSignup ? "signup.submit" : "login.submit";
+        const loadingKey = isSignup ? "signup.submitting" : "login.submitting";
+        button.querySelector(".button-label").textContent = t(button.disabled ? loadingKey : idleKey);
+      });
+      languageSelect.value = language;
+      localStorage.setItem("bluebird-language", language);
+      updateThemeControl();
+      updateStrength(document.getElementById("signup-password").value);
+    }
+
+    function setError(input, errorElement, key) {
+      errorElement.dataset.errorKey = key;
+      errorElement.textContent = t(key);
+      input.setAttribute("aria-invalid", "true");
+    }
+
+    function clearError(input, errorElement) {
+      delete errorElement.dataset.errorKey;
+      errorElement.textContent = "";
+      input.removeAttribute("aria-invalid");
+    }
+
+    function clearFormErrors(form) {
+      form.querySelectorAll(".field-error").forEach((errorElement) => {
+        delete errorElement.dataset.errorKey;
+        errorElement.textContent = "";
+      });
+      form.querySelectorAll("[aria-invalid='true']").forEach((input) => input.removeAttribute("aria-invalid"));
+    }
+
+    function setMessage(form, key, kind) {
+      const message = form.querySelector(".form-message");
+      message.className = `form-message is-${kind}`;
+      message.dataset.messageKey = key;
+      message.textContent = t(key);
+    }
+
+    function setPasswordToggleIcon(button, visible) {
+      const svg = button.querySelector("svg");
+      if (visible) {
+        svg.innerHTML = '<path d="M2.5 12s3.3-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.3 6.5-9.5 6.5S2.5 12 2.5 12Z"></path><circle cx="12" cy="12" r="2.7"></circle><path d="m4 4 16 16"></path>';
+      } else {
+        svg.innerHTML = '<path d="M2.5 12s3.3-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.3 6.5-9.5 6.5S2.5 12 2.5 12Z"></path><circle cx="12" cy="12" r="2.7"></circle>';
+      }
+    }
+
+    function clearMessage(form) {
+      const message = form.querySelector(".form-message");
+      delete message.dataset.messageKey;
+      message.textContent = "";
+      message.className = "form-message";
+    }
+
+    function switchView(view, focusInput = false) {
+      activeView = view === "signup" ? "signup" : "login";
+      const signupActive = activeView === "signup";
+      loginForm.classList.toggle("is-active", !signupActive);
+      signupForm.classList.toggle("is-active", signupActive);
+      loginForm.setAttribute("aria-hidden", String(signupActive));
+      signupForm.setAttribute("aria-hidden", String(!signupActive));
+      document.getElementById("login-tab").setAttribute("aria-selected", String(!signupActive));
+      document.getElementById("signup-tab").setAttribute("aria-selected", String(signupActive));
+      title.dataset.i18n = signupActive ? "signup.title" : "login.title";
+      description.dataset.i18n = signupActive ? "signup.description" : "login.description";
+      title.textContent = t(title.dataset.i18n);
+      description.textContent = t(description.dataset.i18n);
+      clearFormErrors(loginForm);
+      clearFormErrors(signupForm);
+      clearMessage(loginForm);
+      clearMessage(signupForm);
+      if (focusInput) {
+        const firstInput = signupActive ? document.getElementById("signup-name") : document.getElementById("login-email");
+        window.setTimeout(() => firstInput.focus(), 220);
+      }
+    }
+
+    function emailIsValid(value) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value);
+    }
+
+    function meetsMinimumCharacters(value, minimum) {
+      let count = 0;
+      for (const character of String(value ?? "")) {
+        count += 1;
+        if (count >= minimum) return true;
+      }
+      return false;
+    }
+
+    function updateStrength(password) {
+      const currentPassword = String(password ?? "");
+      let strength = "";
+      let key = "strength.empty";
+      if (currentPassword !== "") {
+        const variety = [
+          /[a-z]/.test(currentPassword),
+          /[A-Z]/.test(currentPassword),
+          /\d/.test(currentPassword),
+          /[^A-Za-z0-9]/.test(currentPassword)
+        ].reduce((total, matches) => total + Number(matches), 0);
+        if (meetsMinimumCharacters(currentPassword, 12) && variety >= 3) {
+          strength = "strong";
+          key = "strength.strong";
+        } else if (meetsMinimumCharacters(currentPassword, 8) && variety >= 2) {
+          strength = "medium";
+          key = "strength.medium";
+        } else {
+          strength = "weak";
+          key = "strength.weak";
+        }
+      }
+      passwordMeter.dataset.strength = strength;
+      strengthLabel.textContent = t(key);
+    }
+
+    async function handleLogin(data) {
+      // Connect your login API here.
+      await new Promise((resolve) => window.setTimeout(resolve, 750));
+      return data;
+    }
+
+    async function handleSignup(data) {
+      // Connect your sign-up API here.
+      await new Promise((resolve) => window.setTimeout(resolve, 750));
+      return data;
+    }
+
+    function setSubmitting(form, isSubmitting, loadingKey, idleKey) {
+      const button = form.querySelector(".submit-button");
+      button.disabled = isSubmitting;
+      button.querySelector(".spinner").hidden = !isSubmitting;
+      button.querySelector(".button-label").textContent = t(isSubmitting ? loadingKey : idleKey);
+    }
+
+    document.querySelectorAll("[data-view], [data-switch-to]").forEach((control) => {
+      control.addEventListener("click", () => {
+        switchView(control.dataset.view || control.dataset.switchTo, control.hasAttribute("data-switch-to"));
+      });
+    });
+
+    themeToggle.addEventListener("click", () => {
+      setTheme(currentTheme() === "dark" ? "light" : "dark");
+    });
+
+    languageSelect.addEventListener("change", (event) => {
+      translatePage(event.target.value);
+    });
+
+    document.querySelectorAll("[data-password-toggle]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const input = document.getElementById(button.dataset.passwordToggle);
+        input.type = input.type === "password" ? "text" : "password";
+        setPasswordToggleIcon(button, input.type === "text");
+        button.setAttribute("aria-label", t(input.type === "password" ? "password.show" : "password.hide"));
+        input.focus();
+      });
+    });
+
+    document.querySelectorAll(".field-input").forEach((input) => {
+      input.addEventListener("input", () => {
+        const errorElement = document.getElementById(`${input.id}-error`);
+        if (errorElement) clearError(input, errorElement);
+        if (input.id === "signup-password") updateStrength(input.value);
+        if (input.id === "signup-confirm" && input.value && input.value === document.getElementById("signup-password").value) {
+          clearError(input, document.getElementById("signup-confirm-error"));
+        }
+        clearMessage(input.form);
+      });
+    });
+
+    document.getElementById("forgot-link").addEventListener("click", (event) => {
+      event.preventDefault();
+      setMessage(loginForm, "login.forgotMessage", "info");
+    });
+
+    document.getElementById("terms").addEventListener("change", (event) => {
+      const errorElement = document.getElementById("signup-terms-error");
+      if (event.target.checked) clearError(event.target, errorElement);
+    });
+
+    loginForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      clearFormErrors(loginForm);
+      clearMessage(loginForm);
+      const email = document.getElementById("login-email");
+      const password = document.getElementById("login-password");
+      const emailError = document.getElementById("login-email-error");
+      const passwordError = document.getElementById("login-password-error");
+      let valid = true;
+
+      if (!email.value.trim()) {
+        setError(email, emailError, "errors.emailRequired");
+        valid = false;
+      } else if (!emailIsValid(email.value.trim())) {
+        setError(email, emailError, "errors.emailInvalid");
+        valid = false;
+      }
+      if (!password.value) {
+        setError(password, passwordError, "errors.passwordRequired");
+        valid = false;
+      } else if (!meetsMinimumCharacters(password?.value, 8)) {
+        setError(password, passwordError, "errors.passwordShort");
+        valid = false;
+      }
+      if (!valid) return;
+
+      setSubmitting(loginForm, true, "login.submitting", "login.submit");
+      try {
+        await handleLogin({
+          email: email.value.trim(),
+          password: password.value,
+          remember: document.getElementById("remember-me").checked
+        });
+        setMessage(loginForm, "login.success", "success");
+      } finally {
+        setSubmitting(loginForm, false, "login.submitting", "login.submit");
+      }
+    });
+
+    signupForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      clearFormErrors(signupForm);
+      clearMessage(signupForm);
+      const name = document.getElementById("signup-name");
+      const email = document.getElementById("signup-email");
+      const password = document.getElementById("signup-password");
+      const confirm = document.getElementById("signup-confirm");
+      const terms = document.getElementById("terms");
+      const errors = {
+        name: document.getElementById("signup-name-error"),
+        email: document.getElementById("signup-email-error"),
+        password: document.getElementById("signup-password-error"),
+        confirm: document.getElementById("signup-confirm-error"),
+        terms: document.getElementById("signup-terms-error")
+      };
+      let valid = true;
+
+      if (!name.value.trim()) {
+        setError(name, errors.name, "errors.nameRequired");
+        valid = false;
+      }
+      if (!email.value.trim()) {
+        setError(email, errors.email, "errors.emailRequired");
+        valid = false;
+      } else if (!emailIsValid(email.value.trim())) {
+        setError(email, errors.email, "errors.emailInvalid");
+        valid = false;
+      }
+      if (!password.value) {
+        setError(password, errors.password, "errors.passwordRequired");
+        valid = false;
+      } else if (!meetsMinimumCharacters(password?.value, 8)) {
+        setError(password, errors.password, "errors.passwordShort");
+        valid = false;
+      }
+      if (!confirm.value) {
+        setError(confirm, errors.confirm, "errors.confirmRequired");
+        valid = false;
+      } else if (confirm.value !== password.value) {
+        setError(confirm, errors.confirm, "errors.passwordMismatch");
+        valid = false;
+      }
+      if (!terms.checked) {
+        setError(terms, errors.terms, "errors.termsRequired");
+      }
+      if (!valid || !terms.checked) return;
+
+      setSubmitting(signupForm, true, "signup.submitting", "signup.submit");
+      try {
+        await handleSignup({
+          name: name.value.trim(),
+          email: email.value.trim(),
+          password: password.value,
+          confirmPassword: confirm.value,
+          acceptedTerms: terms.checked
+        });
+        setMessage(signupForm, "signup.success", "success");
+      } finally {
+        setSubmitting(signupForm, false, "signup.submitting", "signup.submit");
+      }
+    });
+
+    const savedTheme = localStorage.getItem("bluebird-theme");
+    if (savedTheme === "light" || savedTheme === "dark") setTheme(savedTheme);
+    translatePage(language);
+    switchView("login");
+
+    window.matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", () => {
+      if (!localStorage.getItem("bluebird-theme")) updateThemeControl();
+    });
+  </script>
+</body>
+</html>

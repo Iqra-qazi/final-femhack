@@ -1,0 +1,1946 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7ff">
+  <title>Bluebird — Make good ideas happen</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Noto+Nastaliq+Urdu:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      --background: #f5f7ff;
+      --surface: #ffffff;
+      --surface-soft: #edf1ff;
+      --text: #17213d;
+      --muted: #64708c;
+      --primary: #4b5fe2;
+      --primary-hover: #394bc9;
+      --primary-contrast: #ffffff;
+      --border: #e2e7f2;
+      --shadow: 0 18px 55px rgba(37, 52, 112, 0.1);
+      --error: #b4233b;
+      --header-bg: rgba(245, 247, 255, 0.86);
+      --success: #147c54;
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --background: #101426;
+      --surface: #191f34;
+      --surface-soft: #232b46;
+      --text: #f0f3ff;
+      --muted: #a9b2ce;
+      --primary: #8794ff;
+      --primary-hover: #a1aaff;
+      --primary-contrast: #11152a;
+      --border: #303955;
+      --shadow: 0 18px 55px rgba(0, 0, 0, 0.25);
+      --error: #ff8293;
+      --header-bg: rgba(16, 20, 38, 0.86);
+      --success: #78ddb3;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme]) {
+        color-scheme: dark;
+        --background: #101426;
+        --surface: #191f34;
+        --surface-soft: #232b46;
+        --text: #f0f3ff;
+        --muted: #a9b2ce;
+        --primary: #8794ff;
+        --primary-hover: #a1aaff;
+        --primary-contrast: #11152a;
+        --border: #303955;
+        --shadow: 0 18px 55px rgba(0, 0, 0, 0.25);
+        --error: #ff8293;
+        --header-bg: rgba(16, 20, 38, 0.86);
+        --success: #78ddb3;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 96px;
+    }
+
+    body {
+      min-width: 320px;
+      margin: 0;
+      background: var(--background);
+      color: var(--text);
+      font-family: "DM Sans", sans-serif;
+      line-height: 1.6;
+      transition: background-color 220ms ease, color 220ms ease;
+    }
+
+    html[lang="ur"] body,
+    html[lang="ur"] button,
+    html[lang="ur"] input,
+    html[lang="ur"] textarea,
+    html[lang="ur"] select {
+      font-family: "Noto Nastaliq Urdu", serif;
+    }
+
+    button,
+    input,
+    textarea,
+    select {
+      font: inherit;
+    }
+
+    button,
+    a,
+    select {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible,
+    textarea:focus-visible,
+    select:focus-visible {
+      outline: 3px solid color-mix(in srgb, var(--primary) 55%, transparent);
+      outline-offset: 3px;
+    }
+
+    .container {
+      width: min(1120px, calc(100% - 48px));
+      margin-inline: auto;
+    }
+
+    .site-header {
+      position: sticky;
+      z-index: 20;
+      top: 0;
+      border-bottom: 1px solid color-mix(in srgb, var(--border) 72%, transparent);
+      background: var(--header-bg);
+      backdrop-filter: blur(16px);
+    }
+
+    .header-inner {
+      min-height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .brand {
+      display: inline-flex;
+      flex: 0 0 auto;
+      align-items: center;
+      gap: 10px;
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.05em;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border-radius: 11px;
+      background: var(--primary);
+      color: var(--primary-contrast);
+      font-size: 19px;
+      line-height: 1;
+    }
+
+    .nav-content {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: clamp(20px, 4vw, 48px);
+    }
+
+    .nav-links,
+    .nav-controls,
+    .auth-links {
+      display: flex;
+      align-items: center;
+    }
+
+    .nav-links {
+      gap: clamp(18px, 3vw, 34px);
+    }
+
+    .nav-link {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      transition: color 160ms ease;
+    }
+
+    .nav-link:hover {
+      color: var(--primary);
+    }
+
+    .nav-controls {
+      gap: 14px;
+    }
+
+    .auth-links {
+      gap: 8px;
+    }
+
+    .button {
+      min-height: 40px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 16px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
+      transition: transform 160ms ease, background-color 160ms ease, border-color 160ms ease;
+    }
+
+    .button:hover {
+      transform: translateY(-1px);
+    }
+
+    .button-outline {
+      border-color: var(--border);
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .button-outline:hover {
+      border-color: var(--primary);
+    }
+
+    .button-primary {
+      background: var(--primary);
+      color: var(--primary-contrast);
+    }
+
+    .button-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .icon-button {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      flex: 0 0 auto;
+      place-items: center;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .icon-button svg {
+      width: 17px;
+      height: 17px;
+    }
+
+    .language-select {
+      height: 38px;
+      padding: 0 26px 0 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    .menu-toggle {
+      display: none;
+    }
+
+    main {
+      overflow: hidden;
+    }
+
+    .hero {
+      position: relative;
+      padding: clamp(82px, 12vw, 142px) 0 116px;
+      text-align: center;
+    }
+
+    .hero::before,
+    .hero::after {
+      position: absolute;
+      z-index: -1;
+      width: 280px;
+      height: 280px;
+      border-radius: 50%;
+      background: color-mix(in srgb, var(--primary) 10%, transparent);
+      content: "";
+      filter: blur(75px);
+      pointer-events: none;
+    }
+
+    .hero::before {
+      top: 15px;
+      inset-inline-start: -100px;
+    }
+
+    .hero::after {
+      inset-inline-end: -100px;
+      bottom: 20px;
+    }
+
+    .eyebrow {
+      width: fit-content;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--primary);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .eyebrow-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--primary);
+      box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 14%, transparent);
+    }
+
+    .hero h1 {
+      max-width: 800px;
+      margin: 25px auto 16px;
+      font-size: clamp(42px, 8vw, 78px);
+      font-weight: 800;
+      letter-spacing: -0.07em;
+      line-height: 1.08;
+    }
+
+    html[lang="ur"] .hero h1 {
+      max-width: 900px;
+      font-size: clamp(38px, 7vw, 68px);
+      font-weight: 700;
+      line-height: 1.75;
+      letter-spacing: 0;
+    }
+
+    .hero h1 span {
+      color: var(--primary);
+    }
+
+    .hero-copy {
+      max-width: 540px;
+      margin: 0 auto;
+      color: var(--muted);
+      font-size: clamp(14px, 2vw, 16px);
+    }
+
+    .hero-actions {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 30px;
+    }
+
+    .hero-actions .button {
+      min-height: 48px;
+      padding-inline: 21px;
+      font-size: 13px;
+    }
+
+    .hero-note {
+      margin: 16px 0 0;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .section {
+      padding: 82px 0;
+    }
+
+    .section-soft {
+      background: var(--surface-soft);
+    }
+
+    .section-heading {
+      max-width: 620px;
+      margin: 0 auto 38px;
+      text-align: center;
+    }
+
+    .section-kicker {
+      color: var(--primary);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .section-heading h2 {
+      margin: 9px 0 10px;
+      font-size: clamp(28px, 5vw, 42px);
+      font-weight: 800;
+      letter-spacing: -0.055em;
+      line-height: 1.2;
+    }
+
+    html[lang="ur"] .section-heading h2 {
+      line-height: 1.8;
+      letter-spacing: 0;
+    }
+
+    .section-heading p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .step-card {
+      min-height: 230px;
+      padding: 25px;
+      border: 1px solid var(--border);
+      border-radius: 17px;
+      background: var(--surface);
+      box-shadow: 0 7px 24px rgba(37, 52, 112, 0.035);
+      transition: transform 180ms ease, box-shadow 180ms ease;
+    }
+
+    .step-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow);
+    }
+
+    .step-number {
+      width: 39px;
+      height: 39px;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      background: var(--surface-soft);
+      color: var(--primary);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .step-card h3 {
+      margin: 22px 0 8px;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+    }
+
+    .step-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .contact-layout {
+      display: grid;
+      grid-template-columns: 0.85fr 1.15fr;
+      align-items: start;
+      gap: 64px;
+    }
+
+    .contact-copy {
+      padding-top: 10px;
+    }
+
+    .contact-copy h2 {
+      margin: 10px 0 14px;
+      font-size: clamp(30px, 5vw, 44px);
+      font-weight: 800;
+      letter-spacing: -0.055em;
+      line-height: 1.15;
+    }
+
+    html[lang="ur"] .contact-copy h2 {
+      line-height: 1.8;
+      letter-spacing: 0;
+    }
+
+    .contact-copy p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .contact-card {
+      padding: 25px;
+      border: 1px solid var(--border);
+      border-radius: 17px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+
+    .form-field {
+      margin-bottom: 16px;
+    }
+
+    .form-field label {
+      display: block;
+      margin-bottom: 7px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .form-field input,
+    .form-field textarea {
+      width: 100%;
+      padding: 12px 13px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--background);
+      color: var(--text);
+      font-size: 13px;
+      transition: border-color 160ms ease, box-shadow 160ms ease;
+    }
+
+    .form-field textarea {
+      min-height: 120px;
+      resize: vertical;
+    }
+
+    .form-field input::placeholder,
+    .form-field textarea::placeholder {
+      color: var(--muted);
+      opacity: 0.75;
+    }
+
+    .form-field input:focus,
+    .form-field textarea:focus {
+      border-color: var(--primary);
+      outline: none;
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 16%, transparent);
+    }
+
+    .contact-card .button {
+      min-height: 45px;
+      padding-inline: 20px;
+      font-size: 13px;
+    }
+
+    .form-success {
+      min-height: 24px;
+      margin: 13px 0 0;
+      color: var(--success);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    body.auth-modal-open {
+      overflow: hidden;
+    }
+
+    .auth-overlay[hidden] {
+      display: none;
+    }
+
+    .auth-overlay {
+      position: fixed;
+      z-index: 50;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      overflow-y: auto;
+      padding: 20px;
+      background: rgba(8, 12, 29, 0.68);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 190ms ease, visibility 190ms ease;
+      backdrop-filter: blur(4px);
+    }
+
+    .auth-overlay.is-open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .auth-dialog {
+      position: relative;
+      width: min(100%, 460px);
+      max-height: min(92vh, 820px);
+      overflow-y: auto;
+      padding: 27px;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: var(--shadow);
+      transform: translateY(14px) scale(0.975);
+      transition: transform 190ms ease, background-color 220ms ease, color 220ms ease;
+    }
+
+    .auth-overlay.is-open .auth-dialog {
+      transform: translateY(0) scale(1);
+    }
+
+    .auth-close {
+      position: absolute;
+      z-index: 1;
+      top: 16px;
+      inset-inline-end: 16px;
+      width: 36px;
+      height: 36px;
+      display: grid;
+      place-items: center;
+      padding: 0;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .auth-close:hover {
+      color: var(--text);
+      background: var(--surface-soft);
+    }
+
+    .auth-close svg {
+      width: 17px;
+      height: 17px;
+    }
+
+    .auth-dialog-brand {
+      display: flex;
+      justify-content: center;
+      margin: 0 0 18px;
+    }
+
+    .auth-dialog-brand .brand-mark {
+      width: 35px;
+      height: 35px;
+      font-size: 18px;
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 4px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--background);
+    }
+
+    .auth-tab {
+      min-height: 40px;
+      padding: 7px 12px;
+      border: 0;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
+      transition: color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+    }
+
+    .auth-tab[aria-selected="true"] {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: 0 2px 7px rgba(37, 52, 112, 0.1);
+    }
+
+    .auth-heading {
+      margin: 21px 0 4px;
+      font-size: 23px;
+      font-weight: 800;
+      letter-spacing: -0.05em;
+      line-height: 1.4;
+    }
+
+    html[lang="ur"] .auth-heading {
+      line-height: 1.8;
+      letter-spacing: 0;
+    }
+
+    .auth-description {
+      margin: 0 0 20px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .auth-forms {
+      display: grid;
+    }
+
+    .auth-form {
+      min-width: 0;
+      grid-area: 1 / 1;
+      align-self: start;
+      max-height: 0;
+      overflow: hidden;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translateX(14px);
+      transition: max-height 270ms ease, opacity 190ms ease, transform 190ms ease, visibility 190ms;
+    }
+
+    .auth-form.is-active {
+      z-index: 1;
+      max-height: 700px;
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateX(0);
+    }
+
+    .auth-field {
+      margin-bottom: 14px;
+    }
+
+    .auth-field label {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .auth-input-wrap {
+      position: relative;
+    }
+
+    .auth-input {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--background);
+      color: var(--text);
+      font-size: 12px;
+      transition: border-color 150ms ease, box-shadow 150ms ease;
+    }
+
+    .auth-input::placeholder {
+      color: var(--muted);
+      opacity: 0.72;
+    }
+
+    .auth-input:focus {
+      border-color: var(--primary);
+      outline: none;
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 16%, transparent);
+    }
+
+    .auth-input[aria-invalid="true"] {
+      border-color: var(--error);
+    }
+
+    .auth-input-wrap.has-toggle .auth-input {
+      padding-inline-end: 46px;
+    }
+
+    .auth-password-toggle {
+      position: absolute;
+      top: 50%;
+      inset-inline-end: 7px;
+      width: 32px;
+      height: 32px;
+      display: grid;
+      place-items: center;
+      padding: 0;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      transform: translateY(-50%);
+    }
+
+    .auth-password-toggle:hover {
+      background: var(--surface-soft);
+      color: var(--primary);
+    }
+
+    .auth-password-toggle svg {
+      width: 17px;
+      height: 17px;
+    }
+
+    .auth-error {
+      min-height: 0;
+      margin: 4px 0 0;
+      color: var(--error);
+      font-size: 10px;
+      line-height: 1.5;
+    }
+
+    :root[data-theme="dark"] .auth-error {
+      color: #ff8293;
+    }
+
+    .auth-error:empty,
+    .auth-message:empty {
+      display: none;
+    }
+
+    .auth-login-options {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 2px 0 17px;
+    }
+
+    .auth-check {
+      display: inline-flex;
+      align-items: flex-start;
+      gap: 8px;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 11px;
+      line-height: 1.6;
+    }
+
+    .auth-check input {
+      width: 15px;
+      height: 15px;
+      flex: 0 0 auto;
+      margin: 2px 0 0;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .auth-forgot,
+    .auth-switch button {
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: var(--primary);
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .auth-forgot:hover,
+    .auth-switch button:hover {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .auth-submit {
+      width: 100%;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 9px 16px;
+      border: 0;
+      border-radius: 10px;
+      background: var(--primary);
+      color: var(--primary-contrast);
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 700;
+      transition: background-color 160ms ease, opacity 160ms ease;
+    }
+
+    .auth-submit:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .auth-submit:disabled {
+      cursor: wait;
+      opacity: 0.75;
+    }
+
+    .auth-spinner {
+      width: 15px;
+      height: 15px;
+      border: 2px solid currentColor;
+      border-inline-end-color: transparent;
+      border-radius: 50%;
+      animation: auth-spin 700ms linear infinite;
+    }
+
+    .auth-spinner[hidden] {
+      display: none;
+    }
+
+    @keyframes auth-spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .auth-message {
+      margin: 10px 0 0;
+      font-size: 11px;
+      line-height: 1.55;
+    }
+
+    .auth-message.is-error {
+      color: var(--error);
+    }
+
+    .auth-message.is-success {
+      color: var(--success);
+    }
+
+    .auth-message.is-info {
+      color: var(--muted);
+    }
+
+    .auth-switch {
+      margin: 17px 0 0;
+      color: var(--muted);
+      font-size: 11px;
+      text-align: center;
+    }
+
+    .site-footer {
+      padding: 24px 0;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 11px;
+      text-align: center;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      clip-path: inset(50%);
+      border: 0;
+    }
+
+    @media (max-width: 900px) {
+      .header-inner {
+        gap: 16px;
+      }
+
+      .nav-content {
+        gap: 18px;
+      }
+
+      .nav-controls {
+        gap: 9px;
+      }
+
+      .auth-links .button {
+        padding-inline: 12px;
+      }
+
+      .contact-layout {
+        gap: 35px;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .container {
+        width: min(100% - 36px, 560px);
+      }
+
+      .header-inner {
+        min-height: 68px;
+        flex-wrap: wrap;
+        gap: 0;
+      }
+
+      .menu-toggle {
+        display: grid;
+      }
+
+      .nav-content {
+        display: none;
+        flex: 0 0 100%;
+        align-items: stretch;
+        flex-direction: column;
+        gap: 18px;
+        padding: 10px 0 19px;
+      }
+
+      .nav-content.is-open {
+        display: flex;
+      }
+
+      .nav-links {
+        align-items: stretch;
+        flex-direction: column;
+        gap: 0;
+      }
+
+      .nav-link {
+        display: block;
+        padding: 10px 2px;
+      }
+
+      .nav-controls {
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+
+      .hero {
+        padding: 82px 0 88px;
+      }
+
+      .hero h1 {
+        font-size: clamp(42px, 11vw, 62px);
+      }
+
+      .section {
+        padding: 66px 0;
+      }
+
+      .steps-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .step-card {
+        min-height: auto;
+      }
+
+      .contact-layout {
+        grid-template-columns: 1fr;
+        gap: 27px;
+      }
+    }
+
+    @media (max-width: 420px) {
+      .container {
+        width: min(100% - 28px, 560px);
+      }
+
+      .hero-actions {
+        align-items: stretch;
+        flex-direction: column;
+        width: min(100%, 280px);
+        margin-inline: auto;
+      }
+
+      .contact-card {
+        padding: 19px;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .auth-overlay {
+        align-items: start;
+        padding: 13px;
+      }
+
+      .auth-dialog {
+        max-height: calc(100dvh - 26px);
+        padding: 22px 19px;
+        border-radius: 17px;
+      }
+
+      .auth-close {
+        top: 12px;
+        inset-inline-end: 12px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#home" aria-label="Bluebird home" data-i18n-aria="nav.brandHome">
+        <span class="brand-mark" aria-hidden="true">B</span>
+        <span>Bluebird</span>
+      </a>
+
+      <button class="icon-button menu-toggle" id="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav-content">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 7h16M4 12h16M4 17h16"></path>
+        </svg>
+      </button>
+
+      <div class="nav-content" id="nav-content">
+        <nav class="nav-links" aria-label="Main navigation" data-i18n-aria="nav.mainLabel">
+          <a class="nav-link" href="#home" data-i18n="nav.home">Home</a>
+          <a class="nav-link" href="#how-it-works" data-i18n="nav.how">How It Works</a>
+          <a class="nav-link" href="#contact" data-i18n="nav.contact">Contact</a>
+        </nav>
+        <div class="nav-controls">
+          <div class="auth-links">
+            <a class="button button-outline" href="#login" data-auth-open="login" data-i18n="nav.login">Login</a>
+            <a class="button button-primary" href="#signup" data-auth-open="signup" data-i18n="nav.signup">Sign Up</a>
+          </div>
+          <button class="icon-button" id="theme-toggle" type="button" aria-label="Switch to dark theme">
+            <svg id="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg>
+          </button>
+          <label class="sr-only" for="language-select" data-i18n="nav.languageLabel">Choose language</label>
+          <select class="language-select" id="language-select" aria-label="Choose language" data-i18n-aria="nav.languageLabel">
+            <option value="en">English</option>
+            <option value="ur">اردو</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="container hero" id="home">
+      <div class="eyebrow">
+        <span class="eyebrow-dot" aria-hidden="true"></span>
+        <span data-i18n="hero.eyebrow">A better way to begin</span>
+      </div>
+      <h1 data-i18n="hero.title">Make good ideas <span>happen.</span></h1>
+      <p class="hero-copy" data-i18n="hero.description">A simple space to turn your next big idea into something real.</p>
+      <div class="hero-actions">
+        <a class="button button-primary" href="#how-it-works" data-i18n="hero.cta">Get started</a>
+        <a class="button button-outline" href="#contact" data-i18n="hero.secondary">Talk to us</a>
+      </div>
+      <p class="hero-note" data-i18n="hero.note">Thoughtful by design. Simple to use.</p>
+    </section>
+
+    <section class="section section-soft" id="how-it-works">
+      <div class="container">
+        <div class="section-heading">
+          <span class="section-kicker" data-i18n="steps.kicker">How it works</span>
+          <h2 data-i18n="steps.title">A clear path from idea to done</h2>
+          <p data-i18n="steps.description">Three small steps help you move forward with confidence.</p>
+        </div>
+        <div class="steps-grid">
+          <article class="step-card">
+            <span class="step-number" aria-hidden="true">01</span>
+            <h3 data-i18n="steps.oneTitle">Start with an idea</h3>
+            <p data-i18n="steps.oneText">Tell us what you want to make, solve, or explore.</p>
+          </article>
+          <article class="step-card">
+            <span class="step-number" aria-hidden="true">02</span>
+            <h3 data-i18n="steps.twoTitle">Find your direction</h3>
+            <p data-i18n="steps.twoText">Turn the big picture into a few clear next steps.</p>
+          </article>
+          <article class="step-card">
+            <span class="step-number" aria-hidden="true">03</span>
+            <h3 data-i18n="steps.threeTitle">Make it happen</h3>
+            <p data-i18n="steps.threeText">Keep moving, learn as you go, and celebrate progress.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="contact">
+      <div class="container contact-layout">
+        <div class="contact-copy">
+          <span class="section-kicker" data-i18n="contact.kicker">Say hello</span>
+          <h2 data-i18n="contact.title">Have something in mind?</h2>
+          <p data-i18n="contact.description">Send us a note. We’d love to hear what you’re working on.</p>
+        </div>
+        <form class="contact-card" id="contact-form">
+          <div class="form-field">
+            <label for="contact-name" data-i18n="form.name">Your name</label>
+            <input id="contact-name" name="name" type="text" autocomplete="name" required data-i18n-placeholder="form.namePlaceholder" placeholder="e.g. Alex Morgan">
+          </div>
+          <div class="form-field">
+            <label for="contact-email" data-i18n="form.email">Email address</label>
+            <input id="contact-email" name="email" type="email" autocomplete="email" required data-i18n-placeholder="form.emailPlaceholder" placeholder="you@example.com">
+          </div>
+          <div class="form-field">
+            <label for="contact-message" data-i18n="form.message">Message</label>
+            <textarea id="contact-message" name="message" required data-i18n-placeholder="form.messagePlaceholder" placeholder="Tell us a little about your idea..."></textarea>
+          </div>
+          <button class="button button-primary" type="submit" data-i18n="form.submit">Send message</button>
+          <p class="form-success" id="form-success" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <span data-i18n="footer.copyright">© 2026 Bluebird. Made for good ideas.</span>
+    </div>
+  </footer>
+
+  <div class="auth-overlay" id="auth-modal" hidden aria-hidden="true">
+    <section class="auth-dialog" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title" aria-describedby="auth-modal-description" tabindex="-1">
+      <button class="auth-close" id="auth-close" type="button" aria-label="Close dialog" data-i18n-aria="auth.close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <path d="m6 6 12 12M18 6 6 18"></path>
+        </svg>
+      </button>
+      <div class="auth-dialog-brand" aria-hidden="true">
+        <span class="brand-mark">B</span>
+      </div>
+      <div class="auth-tabs" role="tablist" aria-label="Account access" data-i18n-aria="auth.tabsLabel">
+        <button class="auth-tab" id="auth-login-tab" type="button" role="tab" aria-selected="true" aria-controls="auth-login-form" data-auth-tab="login" data-i18n="auth.loginTab">Login</button>
+        <button class="auth-tab" id="auth-signup-tab" type="button" role="tab" aria-selected="false" aria-controls="auth-signup-form" data-auth-tab="signup" data-i18n="auth.signupTab">Sign Up</button>
+      </div>
+      <h2 class="auth-heading" id="auth-modal-title" data-i18n="auth.loginTitle">Welcome back</h2>
+      <p class="auth-description" id="auth-modal-description" data-i18n="auth.loginDescription">Sign in to continue to your account.</p>
+
+      <div class="auth-forms">
+        <form class="auth-form is-active" id="auth-login-form" aria-labelledby="auth-login-tab" novalidate>
+          <div class="auth-field">
+            <label for="auth-login-email" data-i18n="auth.emailLabel">Email address</label>
+            <input class="auth-input" id="auth-login-email" name="email" type="email" autocomplete="email" required data-i18n-placeholder="auth.emailPlaceholder" placeholder="you@example.com" aria-describedby="auth-login-email-error">
+            <p class="auth-error" id="auth-login-email-error" data-i18n="auth.empty" aria-live="polite"></p>
+          </div>
+          <div class="auth-field">
+            <label for="auth-login-password" data-i18n="auth.passwordLabel">Password</label>
+            <div class="auth-input-wrap has-toggle">
+              <input class="auth-input" id="auth-login-password" name="password" type="password" autocomplete="current-password" required data-i18n-placeholder="auth.loginPasswordPlaceholder" placeholder="Enter your password" aria-describedby="auth-login-password-error">
+              <button class="auth-password-toggle" type="button" data-auth-password="auth-login-password" aria-label="Show password" data-i18n-aria="auth.showPassword">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M2.5 12s3.3-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.3 6.5-9.5 6.5S2.5 12 2.5 12Z"></path>
+                  <circle cx="12" cy="12" r="2.7"></circle>
+                </svg>
+              </button>
+            </div>
+            <p class="auth-error" id="auth-login-password-error" data-i18n="auth.empty" aria-live="polite"></p>
+          </div>
+          <div class="auth-login-options">
+            <label class="auth-check" for="auth-remember">
+              <input id="auth-remember" name="remember" type="checkbox">
+              <span data-i18n="auth.remember">Remember me</span>
+            </label>
+            <button class="auth-forgot" id="auth-forgot" type="button" data-i18n="auth.forgot">Forgot password?</button>
+          </div>
+          <button class="auth-submit" type="submit">
+            <span class="auth-submit-label" data-i18n="auth.loginButton">Login</span>
+            <span class="auth-spinner" hidden aria-hidden="true"></span>
+          </button>
+          <p class="auth-message" id="auth-login-message" data-i18n="auth.empty" role="status" aria-live="polite"></p>
+          <p class="auth-switch">
+            <span data-i18n="auth.noAccount">Don’t have an account?</span>
+            <button type="button" data-auth-switch="signup" data-i18n="auth.signupLink">Sign Up</button>
+          </p>
+        </form>
+
+        <form class="auth-form" id="auth-signup-form" aria-labelledby="auth-signup-tab" aria-hidden="true" novalidate>
+          <div class="auth-field">
+            <label for="auth-signup-name" data-i18n="auth.fullNameLabel">Full name</label>
+            <input class="auth-input" id="auth-signup-name" name="name" type="text" autocomplete="name" required data-i18n-placeholder="auth.fullNamePlaceholder" placeholder="Your full name" aria-describedby="auth-signup-name-error">
+            <p class="auth-error" id="auth-signup-name-error" data-i18n="auth.empty" aria-live="polite"></p>
+          </div>
+          <div class="auth-field">
+            <label for="auth-signup-email" data-i18n="auth.emailLabel">Email address</label>
+            <input class="auth-input" id="auth-signup-email" name="email" type="email" autocomplete="email" required data-i18n-placeholder="auth.emailPlaceholder" placeholder="you@example.com" aria-describedby="auth-signup-email-error">
+            <p class="auth-error" id="auth-signup-email-error" data-i18n="auth.empty" aria-live="polite"></p>
+          </div>
+          <div class="auth-field">
+            <label for="auth-signup-password" data-i18n="auth.passwordLabel">Password</label>
+            <div class="auth-input-wrap has-toggle">
+              <input class="auth-input" id="auth-signup-password" name="password" type="password" autocomplete="new-password" required data-i18n-placeholder="auth.createPasswordPlaceholder" placeholder="Create a password" aria-describedby="auth-signup-password-error">
+              <button class="auth-password-toggle" type="button" data-auth-password="auth-signup-password" aria-label="Show password" data-i18n-aria="auth.showPassword">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M2.5 12s3.3-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.3 6.5-9.5 6.5S2.5 12 2.5 12Z"></path>
+                  <circle cx="12" cy="12" r="2.7"></circle>
+                </svg>
+              </button>
+            </div>
+            <p class="auth-error" id="auth-signup-password-error" data-i18n="auth.empty" aria-live="polite"></p>
+          </div>
+          <div class="auth-field">
+            <label for="auth-signup-confirm" data-i18n="auth.confirmPasswordLabel">Confirm password</label>
+            <div class="auth-input-wrap has-toggle">
+              <input class="auth-input" id="auth-signup-confirm" name="confirmPassword" type="password" autocomplete="new-password" required data-i18n-placeholder="auth.confirmPasswordPlaceholder" placeholder="Enter your password again" aria-describedby="auth-signup-confirm-error">
+              <button class="auth-password-toggle" type="button" data-auth-password="auth-signup-confirm" aria-label="Show password" data-i18n-aria="auth.showPassword">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M2.5 12s3.3-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.3 6.5-9.5 6.5S2.5 12 2.5 12Z"></path>
+                  <circle cx="12" cy="12" r="2.7"></circle>
+                </svg>
+              </button>
+            </div>
+            <p class="auth-error" id="auth-signup-confirm-error" data-i18n="auth.empty" aria-live="polite"></p>
+          </div>
+          <button class="auth-submit" type="submit">
+            <span class="auth-submit-label" data-i18n="auth.signupButton">Create Account</span>
+            <span class="auth-spinner" hidden aria-hidden="true"></span>
+          </button>
+          <p class="auth-message" id="auth-signup-message" data-i18n="auth.empty" role="status" aria-live="polite"></p>
+          <p class="auth-switch">
+            <span data-i18n="auth.hasAccount">Already have an account?</span>
+            <button type="button" data-auth-switch="login" data-i18n="auth.loginLink">Login</button>
+          </p>
+        </form>
+      </div>
+    </section>
+  </div>
+
+  <script type="module">
+    import { API_URL } from "./src/api/config.js";
+
+    const translations = {
+      en: {
+        "page.title": "Bluebird — Make good ideas happen",
+        "nav.home": "Home",
+        "nav.how": "How It Works",
+        "nav.contact": "Contact",
+        "nav.brandHome": "Bluebird home",
+        "nav.mainLabel": "Main navigation",
+        "nav.login": "Login",
+        "nav.signup": "Sign Up",
+        "nav.languageLabel": "Choose language",
+        "nav.themeToDark": "Switch to dark theme",
+        "nav.themeToLight": "Switch to light theme",
+        "nav.openMenu": "Open menu",
+        "nav.closeMenu": "Close menu",
+        "hero.eyebrow": "A better way to begin",
+        "hero.title": "Make good ideas <span>happen.</span>",
+        "hero.description": "A simple space to turn your next big idea into something real.",
+        "hero.cta": "Get started",
+        "hero.secondary": "Talk to us",
+        "hero.note": "Thoughtful by design. Simple to use.",
+        "steps.kicker": "How it works",
+        "steps.title": "A clear path from idea to done",
+        "steps.description": "Three small steps help you move forward with confidence.",
+        "steps.oneTitle": "Start with an idea",
+        "steps.oneText": "Tell us what you want to make, solve, or explore.",
+        "steps.twoTitle": "Find your direction",
+        "steps.twoText": "Turn the big picture into a few clear next steps.",
+        "steps.threeTitle": "Make it happen",
+        "steps.threeText": "Keep moving, learn as you go, and celebrate progress.",
+        "contact.kicker": "Say hello",
+        "contact.title": "Have something in mind?",
+        "contact.description": "Send us a note. We’d love to hear what you’re working on.",
+        "form.name": "Your name",
+        "form.namePlaceholder": "e.g. Alex Morgan",
+        "form.email": "Email address",
+        "form.emailPlaceholder": "you@example.com",
+        "form.message": "Message",
+        "form.messagePlaceholder": "Tell us a little about your idea...",
+        "form.submit": "Send message",
+        "form.success": "Thanks! Your message has been noted in this demo.",
+        "auth.close": "Close dialog",
+        "auth.empty": "",
+        "auth.tabsLabel": "Account access",
+        "auth.loginTab": "Login",
+        "auth.signupTab": "Sign Up",
+        "auth.loginTitle": "Welcome back",
+        "auth.loginDescription": "Sign in to continue to your account.",
+        "auth.signupTitle": "Create your account",
+        "auth.signupDescription": "Enter a few details to get started.",
+        "auth.fullNameLabel": "Full name",
+        "auth.fullNamePlaceholder": "Your full name",
+        "auth.emailLabel": "Email address",
+        "auth.emailPlaceholder": "you@example.com",
+        "auth.passwordLabel": "Password",
+        "auth.loginPasswordPlaceholder": "Enter your password",
+        "auth.createPasswordPlaceholder": "Create a password",
+        "auth.confirmPasswordLabel": "Confirm password",
+        "auth.confirmPasswordPlaceholder": "Enter your password again",
+        "auth.remember": "Remember me",
+        "auth.forgot": "Forgot password?",
+        "auth.loginButton": "Login",
+        "auth.loginSubmitting": "Signing in...",
+        "auth.signupButton": "Create Account",
+        "auth.signupSubmitting": "Creating account...",
+        "auth.noAccount": "Don’t have an account?",
+        "auth.signupLink": "Sign Up",
+        "auth.hasAccount": "Already have an account?",
+        "auth.loginLink": "Login",
+        "auth.showPassword": "Show password",
+        "auth.hidePassword": "Hide password",
+        "auth.loginSuccess": "You’re signed in.",
+        "auth.signupSuccess": "Your account has been created.",
+        "auth.forgotMessage": "Password reset can be connected to your account service.",
+        "auth.submitFailed": "Something went wrong. Please try again.",
+        "auth.networkError": "Could not connect to the server. Check that the backend is running.",
+        "auth.apiUrlMissing": "Set the deployed backend URL in frontend/src/api/config.js.",
+        "auth.errorNameRequired": "Please enter your full name.",
+        "auth.errorEmailRequired": "Please enter your email address.",
+        "auth.errorEmailInvalid": "Enter a valid email address.",
+        "auth.errorPasswordRequired": "Please enter your password.",
+        "auth.errorPasswordShort": "Password must be at least 8 characters.",
+        "auth.errorConfirmRequired": "Please confirm your password.",
+        "auth.errorPasswordMismatch": "Passwords do not match.",
+        "footer.copyright": "© {year} Bluebird. Made for good ideas."
+      },
+      ur: {
+        "page.title": "بلیو برڈ — اچھے خیالات کو حقیقت بنائیں",
+        "nav.home": "صفحۂ اول",
+        "nav.how": "طریقۂ کار",
+        "nav.contact": "رابطہ",
+        "nav.brandHome": "بلیو برڈ، صفحۂ اول",
+        "nav.mainLabel": "مرکزی مینو",
+        "nav.login": "لاگ اِن",
+        "nav.signup": "اکاؤنٹ بنائیں",
+        "nav.languageLabel": "زبان منتخب کریں",
+        "nav.themeToDark": "تاریک تھیم اختیار کریں",
+        "nav.themeToLight": "روشن تھیم اختیار کریں",
+        "nav.openMenu": "مینو کھولیں",
+        "nav.closeMenu": "مینو بند کریں",
+        "hero.eyebrow": "شروعات کا ایک بہتر طریقہ",
+        "hero.title": "اچھے خیالات کو <span>حقیقت بنائیں۔</span>",
+        "hero.description": "ایک سادہ جگہ جہاں آپ اپنے اگلے بڑے خیال کو حقیقت میں بدل سکتے ہیں۔",
+        "hero.cta": "آغاز کریں",
+        "hero.secondary": "ہم سے بات کریں",
+        "hero.note": "سوچ سمجھ کر بنایا گیا۔ استعمال میں آسان۔",
+        "steps.kicker": "طریقۂ کار",
+        "steps.title": "خیال سے تکمیل تک ایک واضح راستہ",
+        "steps.description": "تین آسان قدم آپ کو اعتماد کے ساتھ آگے بڑھنے میں مدد دیتے ہیں۔",
+        "steps.oneTitle": "ایک خیال سے آغاز کریں",
+        "steps.oneText": "بتائیں کہ آپ کیا بنانا، حل کرنا یا دریافت کرنا چاہتے ہیں۔",
+        "steps.twoTitle": "اپنی سمت طے کریں",
+        "steps.twoText": "بڑے مقصد کو چند واضح اگلے قدموں میں تقسیم کریں۔",
+        "steps.threeTitle": "خیال کو حقیقت بنائیں",
+        "steps.threeText": "آگے بڑھتے رہیں، راستے میں سیکھیں اور اپنی پیش رفت کا جشن منائیں۔",
+        "contact.kicker": "سلام کہیں",
+        "contact.title": "ذہن میں کوئی خیال ہے؟",
+        "contact.description": "ہمیں پیغام بھیجیں۔ آپ کے کام کے بارے میں جان کر ہمیں خوشی ہوگی۔",
+        "form.name": "آپ کا نام",
+        "form.namePlaceholder": "مثلاً احمد خان",
+        "form.email": "ای میل پتہ",
+        "form.emailPlaceholder": "you@example.com",
+        "form.message": "پیغام",
+        "form.messagePlaceholder": "اپنے خیال کے بارے میں کچھ بتائیں...",
+        "form.submit": "پیغام بھیجیں",
+        "form.success": "شکریہ! اس ڈیمو میں آپ کا پیغام نوٹ کر لیا گیا ہے۔",
+        "auth.close": "مکالمہ بند کریں",
+        "auth.empty": "",
+        "auth.tabsLabel": "اکاؤنٹ تک رسائی",
+        "auth.loginTab": "لاگ اِن",
+        "auth.signupTab": "سائن اَپ",
+        "auth.loginTitle": "واپس آنے پر خوش آمدید",
+        "auth.loginDescription": "اپنے اکاؤنٹ میں داخل ہونے کے لیے لاگ اِن کریں۔",
+        "auth.signupTitle": "اپنا اکاؤنٹ بنائیں",
+        "auth.signupDescription": "آغاز کے لیے چند تفصیلات درج کریں۔",
+        "auth.fullNameLabel": "پورا نام",
+        "auth.fullNamePlaceholder": "اپنا پورا نام درج کریں",
+        "auth.emailLabel": "ای میل پتہ",
+        "auth.emailPlaceholder": "you@example.com",
+        "auth.passwordLabel": "پاس ورڈ",
+        "auth.loginPasswordPlaceholder": "اپنا پاس ورڈ درج کریں",
+        "auth.createPasswordPlaceholder": "پاس ورڈ بنائیں",
+        "auth.confirmPasswordLabel": "پاس ورڈ کی تصدیق",
+        "auth.confirmPasswordPlaceholder": "پاس ورڈ دوبارہ درج کریں",
+        "auth.remember": "مجھے یاد رکھیں",
+        "auth.forgot": "پاس ورڈ بھول گئے؟",
+        "auth.loginButton": "لاگ اِن",
+        "auth.loginSubmitting": "لاگ اِن ہو رہا ہے...",
+        "auth.signupButton": "اکاؤنٹ بنائیں",
+        "auth.signupSubmitting": "اکاؤنٹ بنایا جا رہا ہے...",
+        "auth.noAccount": "کیا آپ کا اکاؤنٹ نہیں ہے؟",
+        "auth.signupLink": "سائن اَپ",
+        "auth.hasAccount": "کیا آپ کا پہلے سے اکاؤنٹ ہے؟",
+        "auth.loginLink": "لاگ اِن",
+        "auth.showPassword": "پاس ورڈ دکھائیں",
+        "auth.hidePassword": "پاس ورڈ چھپائیں",
+        "auth.loginSuccess": "آپ لاگ اِن ہو گئے ہیں۔",
+        "auth.signupSuccess": "آپ کا اکاؤنٹ بن گیا ہے۔",
+        "auth.forgotMessage": "پاس ورڈ کی بحالی کو آپ کی اکاؤنٹ سروس سے منسلک کیا جا سکتا ہے۔",
+        "auth.submitFailed": "کچھ مسئلہ پیش آیا۔ براہِ کرم دوبارہ کوشش کریں۔",
+        "auth.networkError": "سرور سے رابطہ نہیں ہو سکا۔ چیک کریں کہ بیک اینڈ چل رہا ہے۔",
+        "auth.apiUrlMissing": "فرنٹ اینڈ/src/api/config.js میں تعینات بیک اینڈ کا پتہ درج کریں۔",
+        "auth.errorNameRequired": "براہِ کرم اپنا پورا نام درج کریں۔",
+        "auth.errorEmailRequired": "براہِ کرم اپنا ای میل پتہ درج کریں۔",
+        "auth.errorEmailInvalid": "درست ای میل پتہ درج کریں۔",
+        "auth.errorPasswordRequired": "براہِ کرم اپنا پاس ورڈ درج کریں۔",
+        "auth.errorPasswordShort": "پاس ورڈ کم از کم 8 حروف کا ہونا چاہیے۔",
+        "auth.errorConfirmRequired": "براہِ کرم پاس ورڈ کی تصدیق کریں۔",
+        "auth.errorPasswordMismatch": "دونوں پاس ورڈ ایک جیسے نہیں ہیں۔",
+        "footer.copyright": "© {year} بلیو برڈ۔ اچھے خیالات کے لیے بنایا گیا۔"
+      }
+    };
+
+    const root = document.documentElement;
+    const themeToggle = document.getElementById("theme-toggle");
+    const themeIcon = document.getElementById("theme-icon");
+    const languageSelect = document.getElementById("language-select");
+    const menuToggle = document.getElementById("menu-toggle");
+    const navContent = document.getElementById("nav-content");
+    const contactForm = document.getElementById("contact-form");
+    const formSuccess = document.getElementById("form-success");
+    const authModal = document.getElementById("auth-modal");
+    const authDialog = authModal.querySelector(".auth-dialog");
+    const authClose = document.getElementById("auth-close");
+    const authLoginForm = document.getElementById("auth-login-form");
+    const authSignupForm = document.getElementById("auth-signup-form");
+    const authTitle = document.getElementById("auth-modal-title");
+    const authDescription = document.getElementById("auth-modal-description");
+    let language = localStorage.getItem("bluebird-language") === "ur" ? "ur" : "en";
+    let authMode = "login";
+    let authReturnFocus = null;
+    let authCloseTimer = null;
+
+    function currentTheme() {
+      return root.dataset.theme || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    }
+
+    function hasRenderedRect(element) {
+      return Boolean(element?.getClientRects?.()?.item?.(0));
+    }
+
+    function meetsMinimumCharacters(value, minimum) {
+      let count = 0;
+      for (const character of String(value ?? "")) {
+        count += 1;
+        if (count >= minimum) return true;
+      }
+      return false;
+    }
+
+    function setTheme(theme) {
+      root.dataset.theme = theme;
+      localStorage.setItem("bluebird-theme", theme);
+      updateThemeControl();
+    }
+
+    function setAuthMessage(form, key, kind) {
+      const message = form.querySelector(".auth-message");
+      message.dataset.i18n = key;
+      message.dataset.messageKey = key;
+      message.className = `auth-message is-${kind}`;
+      message.textContent = translations[language][key];
+    }
+
+    function setAuthServerError(form, text) {
+      const message = form.querySelector(".auth-message");
+      delete message.dataset.i18n;
+      delete message.dataset.messageKey;
+      message.className = "auth-message is-error";
+      message.textContent = text;
+    }
+
+    function clearAuthMessage(form) {
+      const message = form.querySelector(".auth-message");
+      message.dataset.i18n = "auth.empty";
+      delete message.dataset.messageKey;
+      message.textContent = "";
+      message.className = "auth-message";
+    }
+
+    function clearAuthErrors(form) {
+      form.querySelectorAll(".auth-error").forEach((error) => {
+        error.dataset.i18n = "auth.empty";
+        delete error.dataset.errorKey;
+        error.textContent = "";
+      });
+      form.querySelectorAll("[aria-invalid='true']").forEach((field) => field.removeAttribute("aria-invalid"));
+    }
+
+    function setAuthError(field, errorElement, key) {
+      errorElement.dataset.i18n = key;
+      errorElement.dataset.errorKey = key;
+      errorElement.textContent = translations[language][key];
+      field.setAttribute("aria-invalid", "true");
+    }
+
+    function clearAuthError(field, errorElement) {
+      errorElement.dataset.i18n = "auth.empty";
+      delete errorElement.dataset.errorKey;
+      errorElement.textContent = "";
+      field.removeAttribute("aria-invalid");
+    }
+
+    function switchAuthMode(mode, moveFocus) {
+      authMode = mode === "signup" ? "signup" : "login";
+      const signupActive = authMode === "signup";
+      authLoginForm.classList.toggle("is-active", !signupActive);
+      authSignupForm.classList.toggle("is-active", signupActive);
+      authLoginForm.setAttribute("aria-hidden", String(signupActive));
+      authSignupForm.setAttribute("aria-hidden", String(!signupActive));
+      document.getElementById("auth-login-tab").setAttribute("aria-selected", String(!signupActive));
+      document.getElementById("auth-signup-tab").setAttribute("aria-selected", String(signupActive));
+      authTitle.dataset.i18n = signupActive ? "auth.signupTitle" : "auth.loginTitle";
+      authDescription.dataset.i18n = signupActive ? "auth.signupDescription" : "auth.loginDescription";
+      authTitle.textContent = translations[language][authTitle.dataset.i18n];
+      authDescription.textContent = translations[language][authDescription.dataset.i18n];
+      clearAuthErrors(authLoginForm);
+      clearAuthErrors(authSignupForm);
+      clearAuthMessage(authLoginForm);
+      clearAuthMessage(authSignupForm);
+      if (moveFocus && !authModal.hidden) {
+        const target = signupActive ? document.getElementById("auth-signup-name") : document.getElementById("auth-login-email");
+        window.setTimeout(() => target.focus(), 210);
+      }
+    }
+
+    function openAuthModal(mode, trigger) {
+      if (authCloseTimer) window.clearTimeout(authCloseTimer);
+      if (authModal.hidden) authReturnFocus = trigger || document.activeElement;
+      switchAuthMode(mode, false);
+      authModal.hidden = false;
+      authModal.setAttribute("aria-hidden", "false");
+      document.body.classList.add("auth-modal-open");
+      window.requestAnimationFrame(() => {
+        authModal.classList.add("is-open");
+        const target = authMode === "signup" ? document.getElementById("auth-signup-name") : document.getElementById("auth-login-email");
+        target.focus();
+      });
+    }
+
+    function closeAuthModal() {
+      if (authModal.hidden) return;
+      authModal.classList.remove("is-open");
+      authModal.setAttribute("aria-hidden", "true");
+      document.body.classList.remove("auth-modal-open");
+      authCloseTimer = window.setTimeout(() => {
+        if (!authModal.classList.contains("is-open")) authModal.hidden = true;
+      }, 210);
+      const restoreTarget = authReturnFocus?.isConnected && hasRenderedRect(authReturnFocus)
+        ? authReturnFocus
+        : menuToggle;
+      restoreTarget.focus();
+    }
+
+    function isValidEmail(value) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value);
+    }
+
+    function setAuthSubmitting(form, isSubmitting, idleKey, loadingKey) {
+      const button = form.querySelector(".auth-submit");
+      button.disabled = isSubmitting;
+      button.querySelector(".auth-spinner").hidden = !isSubmitting;
+      button.querySelector(".auth-submit-label").textContent = translations[language][isSubmitting ? loadingKey : idleKey];
+    }
+
+    function setAuthPasswordIcon(button, isVisible) {
+      const svg = button.querySelector("svg");
+      svg.innerHTML = isVisible
+        ? '<path d="M2.5 12s3.3-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.3 6.5-9.5 6.5S2.5 12 2.5 12Z"></path><circle cx="12" cy="12" r="2.7"></circle><path d="m4 4 16 16"></path>'
+        : '<path d="M2.5 12s3.3-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.3 6.5-9.5 6.5S2.5 12 2.5 12Z"></path><circle cx="12" cy="12" r="2.7"></circle>';
+    }
+
+    async function sendAuthRequest(endpoint, data) {
+      if (!API_URL || API_URL.includes("YOUR-BACKEND")) {
+        throw new Error(translations[language]["auth.apiUrlMissing"]);
+      }
+
+      let response;
+      try {
+        response = await fetch(`${API_URL.replace(/\/+$/, "")}/api/auth/${endpoint}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data)
+        });
+      } catch {
+        throw new Error(translations[language]["auth.networkError"]);
+      }
+
+      let payload;
+      try {
+        payload = await response.json();
+      } catch {
+        throw new Error(translations[language]["auth.submitFailed"]);
+      }
+      if (!response.ok) {
+        throw new Error(payload?.error || payload?.message || translations[language]["auth.submitFailed"]);
+      }
+      return payload;
+    }
+
+    async function handleLogin(data) {
+      return sendAuthRequest("login", {
+        email: data.email,
+        password: data.password
+      });
+    }
+
+    async function handleSignup(data) {
+      return sendAuthRequest("signup", {
+        name: data.name,
+        email: data.email,
+        password: data.password
+      });
+    }
+
+    function updateThemeControl() {
+      const dark = currentTheme() === "dark";
+      const key = dark ? "nav.themeToLight" : "nav.themeToDark";
+      themeToggle.setAttribute("aria-label", translations[language][key]);
+      themeIcon.innerHTML = dark
+        ? '<path d="M20.2 15.4A8.6 8.6 0 0 1 8.6 3.8 8.6 8.6 0 1 0 20.2 15.4Z"></path>'
+        : '<circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path>';
+    }
+
+    function translatePage(nextLanguage) {
+      language = nextLanguage === "ur" ? "ur" : "en";
+      root.lang = language;
+      root.dir = language === "ur" ? "rtl" : "ltr";
+      document.title = translations[language]["page.title"];
+      document.querySelectorAll("[data-i18n]").forEach((element) => {
+        const key = element.dataset.i18n;
+        if (key === "footer.copyright") {
+          element.textContent = translations[language][key].replace("{year}", new Date().getFullYear());
+        } else {
+          element.innerHTML = translations[language][key];
+        }
+      });
+      document.querySelectorAll("[data-i18n-placeholder]").forEach((element) => {
+        element.placeholder = translations[language][element.dataset.i18nPlaceholder];
+      });
+      document.querySelectorAll("[data-i18n-aria]").forEach((element) => {
+        if (element.matches("[data-auth-password]")) {
+          const field = document.getElementById(element.dataset.authPassword);
+          const key = field.type === "password" ? "auth.showPassword" : "auth.hidePassword";
+          element.setAttribute("aria-label", translations[language][key]);
+        } else {
+          element.setAttribute("aria-label", translations[language][element.dataset.i18nAria]);
+        }
+      });
+      document.querySelectorAll("[data-error-key]").forEach((element) => {
+        element.textContent = translations[language][element.dataset.errorKey];
+      });
+      document.querySelectorAll("[data-message-key]").forEach((element) => {
+        element.textContent = translations[language][element.dataset.messageKey];
+      });
+      document.querySelectorAll(".auth-submit").forEach((button) => {
+        const signup = button.form === authSignupForm;
+        const idleKey = signup ? "auth.signupButton" : "auth.loginButton";
+        const loadingKey = signup ? "auth.signupSubmitting" : "auth.loginSubmitting";
+        button.querySelector(".auth-submit-label").textContent = translations[language][button.disabled ? loadingKey : idleKey];
+      });
+      languageSelect.value = language;
+      localStorage.setItem("bluebird-language", language);
+      updateThemeControl();
+      menuToggle.setAttribute("aria-label", translations[language][navContent.classList.contains("is-open") ? "nav.closeMenu" : "nav.openMenu"]);
+    }
+
+    const savedTheme = localStorage.getItem("bluebird-theme");
+    if (savedTheme === "light" || savedTheme === "dark") {
+      setTheme(savedTheme);
+    }
+    translatePage(language);
+
+    themeToggle.addEventListener("click", () => {
+      setTheme(currentTheme() === "dark" ? "light" : "dark");
+    });
+
+    languageSelect.addEventListener("change", (event) => {
+      translatePage(event.target.value);
+    });
+
+    menuToggle.addEventListener("click", () => {
+      const isOpen = navContent.classList.toggle("is-open");
+      menuToggle.setAttribute("aria-expanded", String(isOpen));
+      menuToggle.setAttribute("aria-label", translations[language][isOpen ? "nav.closeMenu" : "nav.openMenu"]);
+    });
+
+    navContent.querySelectorAll("a").forEach((link) => {
+      link.addEventListener("click", () => {
+        navContent.classList.remove("is-open");
+        menuToggle.setAttribute("aria-expanded", "false");
+        menuToggle.setAttribute("aria-label", translations[language]["nav.openMenu"]);
+      });
+    });
+
+    document.querySelectorAll("[data-auth-open]").forEach((link) => {
+      link.addEventListener("click", (event) => {
+        event.preventDefault();
+        openAuthModal(link.dataset.authOpen, link);
+      });
+    });
+
+    document.querySelectorAll("[data-auth-tab], [data-auth-switch]").forEach((control) => {
+      control.addEventListener("click", () => {
+        switchAuthMode(control.dataset.authTab || control.dataset.authSwitch, control.hasAttribute("data-auth-switch"));
+      });
+    });
+
+    authClose.addEventListener("click", closeAuthModal);
+    authModal.addEventListener("click", (event) => {
+      if (event.target === authModal) closeAuthModal();
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (authModal.hidden) return;
+      if (event.key === "Escape") {
+        event.preventDefault();
+        closeAuthModal();
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const focusable = [...authDialog.querySelectorAll("button:not(:disabled), input:not(:disabled), a[href], [tabindex]:not([tabindex='-1'])")]
+        .filter((element) => hasRenderedRect(element) && getComputedStyle(element).visibility !== "hidden");
+      const first = focusable?.[0];
+      const last = focusable?.slice?.(-1)?.[0];
+      if (!first || !last) return;
+      if (event.shiftKey && (document.activeElement === first || !authDialog.contains(document.activeElement))) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (document.activeElement === last || !authDialog.contains(document.activeElement))) {
+        event.preventDefault();
+        first.focus();
+      }
+    });
+
+    document.querySelectorAll("[data-auth-password]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const input = document.getElementById(button.dataset.authPassword);
+        input.type = input.type === "password" ? "text" : "password";
+        const visible = input.type === "text";
+        setAuthPasswordIcon(button, visible);
+        button.setAttribute("aria-label", translations[language][visible ? "auth.hidePassword" : "auth.showPassword"]);
+        input.focus();
+      });
+    });
+
+    document.querySelectorAll(".auth-input").forEach((input) => {
+      input.addEventListener("input", () => {
+        const errorElement = document.getElementById(`${input.id}-error`);
+        if (errorElement) clearAuthError(input, errorElement);
+        clearAuthMessage(input.form);
+        if (input.id === "auth-signup-password") {
+          const confirm = document.getElementById("auth-signup-confirm");
+          const confirmError = document.getElementById("auth-signup-confirm-error");
+          if (confirm.value && confirm.value !== input.value) {
+            setAuthError(confirm, confirmError, "auth.errorPasswordMismatch");
+          } else if (confirm.value) {
+            clearAuthError(confirm, confirmError);
+          }
+        }
+        if (input.id === "auth-signup-confirm" && input.value === document.getElementById("auth-signup-password").value) {
+          clearAuthError(input, document.getElementById("auth-signup-confirm-error"));
+        }
+      });
+    });
+
+    document.getElementById("auth-forgot").addEventListener("click", () => {
+      setAuthMessage(authLoginForm, "auth.forgotMessage", "info");
+    });
+
+    authLoginForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      clearAuthErrors(authLoginForm);
+      clearAuthMessage(authLoginForm);
+      const email = document.getElementById("auth-login-email");
+      const password = document.getElementById("auth-login-password");
+      const emailError = document.getElementById("auth-login-email-error");
+      const passwordError = document.getElementById("auth-login-password-error");
+      let valid = true;
+
+      if (!email.value.trim()) {
+        setAuthError(email, emailError, "auth.errorEmailRequired");
+        valid = false;
+      } else if (!isValidEmail(email.value.trim())) {
+        setAuthError(email, emailError, "auth.errorEmailInvalid");
+        valid = false;
+      }
+      if (!password.value) {
+        setAuthError(password, passwordError, "auth.errorPasswordRequired");
+        valid = false;
+      } else if (!meetsMinimumCharacters(password?.value, 8)) {
+        setAuthError(password, passwordError, "auth.errorPasswordShort");
+        valid = false;
+      }
+      if (!valid) return;
+
+      setAuthSubmitting(authLoginForm, true, "auth.loginButton", "auth.loginSubmitting");
+      try {
+        await handleLogin({
+          email: email.value.trim(),
+          password: password.value,
+          remember: document.getElementById("auth-remember").checked
+        });
+        setAuthMessage(authLoginForm, "auth.loginSuccess", "success");
+      } catch (error) {
+        setAuthServerError(authLoginForm, error instanceof Error ? error.message : translations[language]["auth.submitFailed"]);
+      } finally {
+        setAuthSubmitting(authLoginForm, false, "auth.loginButton", "auth.loginSubmitting");
+      }
+    });
+
+    authSignupForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      clearAuthErrors(authSignupForm);
+      clearAuthMessage(authSignupForm);
+      const name = document.getElementById("auth-signup-name");
+      const email = document.getElementById("auth-signup-email");
+      const password = document.getElementById("auth-signup-password");
+      const confirm = document.getElementById("auth-signup-confirm");
+      const errors = {
+        name: document.getElementById("auth-signup-name-error"),
+        email: document.getElementById("auth-signup-email-error"),
+        password: document.getElementById("auth-signup-password-error"),
+        confirm: document.getElementById("auth-signup-confirm-error")
+      };
+      let valid = true;
+
+      if (!name.value.trim()) {
+        setAuthError(name, errors.name, "auth.errorNameRequired");
+        valid = false;
+      }
+      if (!email.value.trim()) {
+        setAuthError(email, errors.email, "auth.errorEmailRequired");
+        valid = false;
+      } else if (!isValidEmail(email.value.trim())) {
+        setAuthError(email, errors.email, "auth.errorEmailInvalid");
+        valid = false;
+      }
+      if (!password.value) {
+        setAuthError(password, errors.password, "auth.errorPasswordRequired");
+        valid = false;
+      } else if (!meetsMinimumCharacters(password?.value, 8)) {
+        setAuthError(password, errors.password, "auth.errorPasswordShort");
+        valid = false;
+      }
+      if (!confirm.value) {
+        setAuthError(confirm, errors.confirm, "auth.errorConfirmRequired");
+        valid = false;
+      } else if (confirm.value !== password.value) {
+        setAuthError(confirm, errors.confirm, "auth.errorPasswordMismatch");
+        valid = false;
+      }
+      if (!valid) return;
+
+      setAuthSubmitting(authSignupForm, true, "auth.signupButton", "auth.signupSubmitting");
+      try {
+        await handleSignup({
+          name: name.value.trim(),
+          email: email.value.trim(),
+          password: password.value,
+          confirmPassword: confirm.value
+        });
+        setAuthMessage(authSignupForm, "auth.signupSuccess", "success");
+      } catch (error) {
+        setAuthServerError(authSignupForm, error instanceof Error ? error.message : translations[language]["auth.submitFailed"]);
+      } finally {
+        setAuthSubmitting(authSignupForm, false, "auth.signupButton", "auth.signupSubmitting");
+      }
+    });
+
+    contactForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      formSuccess.textContent = translations[language]["form.success"];
+      contactForm.reset();
+    });
+
+    contactForm.addEventListener("input", () => {
+      formSuccess.textContent = "";
+    });
+
+    window.matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", () => {
+      if (!localStorage.getItem("bluebird-theme")) updateThemeControl();
+    });
+  </script>
+</body>
+</html>
