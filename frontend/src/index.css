@@ -1,0 +1,71 @@
+@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;500;600;700;800&family=Noto+Nastaliq+Urdu:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-ink text-cream font-sans;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    @apply font-display;
+  }
+
+  :lang(ur) {
+    @apply font-urdu leading-urdu;
+  }
+}
+
+@layer utilities {
+  :lang(ur) :is(p, a, button, li, span) {
+    line-height: 2.2;
+  }
+
+  :lang(ur) :is(h1, h2, h3, h4, h5, h6) {
+    line-height: 1.7;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  @page {
+    margin: 16mm;
+  }
+
+  body {
+    background: #fff !important;
+    color: #14122b !important;
+  }
+
+  .print-hide {
+    display: none !important;
+  }
+
+  .print-card {
+    background: #fff !important;
+    border-color: #b8a9ff !important;
+    box-shadow: none !important;
+    color: #14122b !important;
+  }
+
+  .print-card * {
+    color: #14122b !important;
+  }
+}

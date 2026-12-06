@@ -1,0 +1,306 @@
+{
+  "info": {
+    "_postman_id": "d044f42c-b124-46c1-941c-ff54f99e04e2",
+    "name": "Sahulat API",
+    "description": "HTTP collection for the current Sahulat Express API. Set the email and password variables for a seeded role, then log in; the returned JWT is stored in the collection variable token.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000" },
+    { "key": "token", "value": "" },
+    { "key": "email", "value": "customer1@sahulat.local" },
+    { "key": "password", "value": "SahulatDev@2026" },
+    { "key": "adminInviteCode", "value": "replace-with-local-admin-invite-code" },
+    { "key": "serviceId", "value": "replace-with-service-id" },
+    { "key": "providerId", "value": "replace-with-provider-user-id" },
+    { "key": "bookingId", "value": "replace-with-booking-id" },
+    { "key": "providerProfileId", "value": "replace-with-provider-profile-id" },
+    { "key": "notificationId", "value": "replace-with-notification-id" },
+    { "key": "idempotencyKey", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "GET API health",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/api/health"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "POST Register",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Demo Customer\",\n  \"email\": \"customer@example.test\",\n  \"phone\": \"0300-1234567\",\n  \"password\": \"CustomerDev123\",\n  \"role\": \"Customer\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/auth/register"
+          }
+        },
+        {
+          "name": "POST Login (stores token)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": ["text/javascript"],
+                "exec": [
+                  "const payload = pm.response.json();",
+                  "if (payload.token) {",
+                  "  pm.collectionVariables.set('token', payload.token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "GET Current user",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/auth/me" }
+        },
+        {
+          "name": "GET Admin access check",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/auth/admin-check" }
+        }
+      ]
+    },
+    {
+      "name": "Services and providers",
+      "item": [
+        {
+          "name": "GET Active services",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/services?category=Home%20Services" }
+        },
+        {
+          "name": "GET Verified providers",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/providers?category=Home%20Services&area=DHA" }
+        },
+        {
+          "name": "POST Apply as provider",
+          "request": {
+            "method": "POST",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "category", "value": "Home Services", "type": "text" },
+                { "key": "area", "value": "DHA", "type": "text" },
+                { "key": "bio", "value": "Experienced local service provider.", "type": "text" }
+              ]
+            },
+            "url": "{{baseUrl}}/api/providers/apply"
+          }
+        },
+        {
+          "name": "GET My provider profile",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/providers/me" }
+        }
+      ]
+    },
+    {
+      "name": "Admin",
+      "item": [
+        {
+          "name": "GET Admin overview",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/admin/overview" }
+        },
+        {
+          "name": "GET Admin bookings (filters and pagination)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/admin/bookings?status=Completed&category=Home%20Services&area=DHA&search=SH-2026&page=1&limit=10" }
+        },
+        {
+          "name": "GET Admin booking detail",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/admin/bookings/{{bookingId}}" }
+        },
+        {
+          "name": "GET Provider applications",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/admin/providers?status=pending" }
+        },
+        {
+          "name": "GET Provider application detail",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/admin/providers/{{providerProfileId}}" }
+        },
+        {
+          "name": "PATCH Verify provider",
+          "request": { "method": "PATCH", "url": "{{baseUrl}}/api/admin/providers/{{providerProfileId}}/verify" }
+        },
+        {
+          "name": "PATCH Reject provider",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Please provide a clearer document scan.\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/admin/providers/{{providerProfileId}}/reject"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Bookings",
+      "item": [
+        {
+          "name": "POST Create booking",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": ["text/javascript"],
+                "exec": [
+                  "pm.collectionVariables.set('scheduledAt', new Date(Date.now() + 86400000).toISOString());"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"serviceId\": \"{{serviceId}}\",\n  \"providerId\": \"{{providerId}}\",\n  \"area\": \"DHA\",\n  \"address\": \"House 1, Main Road, DHA, Karachi\",\n  \"scheduledAt\": \"{{scheduledAt}}\",\n  \"notes\": \"Please call on arrival.\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/bookings"
+          }
+        },
+        {
+          "name": "GET My bookings",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/bookings/mine?status=Requested&search=SH-2026&page=1&limit=20" }
+        },
+        {
+          "name": "GET Booking detail",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/bookings/{{bookingId}}" }
+        },
+        {
+          "name": "GET Booking receipt",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/bookings/{{bookingId}}/receipt" }
+        },
+        {
+          "name": "PATCH Update booking status",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Accepted\",\n  \"note\": \"I have accepted this request.\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/bookings/{{bookingId}}/status"
+          }
+        },
+        {
+          "name": "PATCH Cancel booking",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": \"Plans changed.\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/bookings/{{bookingId}}/cancel"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Wallet and payments",
+      "item": [
+        {
+          "name": "GET Wallet",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/wallet" }
+        },
+        {
+          "name": "POST Simulated wallet top-up",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 1000\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/wallet/topup"
+          }
+        },
+        {
+          "name": "POST Pay booking (reuse key to retry)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": ["text/javascript"],
+                "exec": [
+                  "if (!pm.collectionVariables.get('idempotencyKey')) {",
+                  "  pm.collectionVariables.set('idempotencyKey', pm.variables.replaceIn('{{$guid}}'));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Idempotency-Key", "value": "{{idempotencyKey}}" }],
+            "url": "{{baseUrl}}/api/payments/booking/{{bookingId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Notifications",
+      "item": [
+        {
+          "name": "GET Notifications",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/notifications?page=1&limit=20" }
+        },
+        {
+          "name": "GET Unread notification count",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/notifications/unread-count" }
+        },
+        {
+          "name": "PATCH Mark all notifications read",
+          "request": { "method": "PATCH", "url": "{{baseUrl}}/api/notifications/read-all" }
+        },
+        {
+          "name": "PATCH Mark notification read",
+          "request": { "method": "PATCH", "url": "{{baseUrl}}/api/notifications/{{notificationId}}/read" }
+        }
+      ]
+    }
+  ]
+}
