@@ -18,13 +18,14 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    const requestUrl = error.config?.url ?? "";
+    const requestUrl = error?.config?.url ?? "";
     const isPublicAuthRequest = /\/api\/auth\/(?:login|register)\/?$/.test(requestUrl);
+    const isCurrentUserRequest = /\/api\/auth\/me\/?$/.test(requestUrl);
 
-    if (error.response?.status === 401) {
+    if (error?.response?.status === 401) {
       localStorage.removeItem(AUTH_TOKEN_KEY);
       window.dispatchEvent(new Event("sahulat:auth-expired"));
-      if (!isPublicAuthRequest && window.location.pathname !== "/login") {
+      if (!isPublicAuthRequest && !isCurrentUserRequest && window.location.pathname !== "/login") {
         window.location.assign("/login");
       }
     }

@@ -263,7 +263,7 @@ export const translations = {
         invalidRole: "Choose Customer, Provider, or Admin.",
         usernameTaken: "This username is already in use.",
         emailTaken: "An account with this email already exists.",
-        invalidCredentials: "Invalid email or password.",
+        invalidCredentials: "Invalid email or password",
         registrationFailed: "Could not create your account. Please try again.",
         loginFailed: "Could not log in. Please try again.",
         authUnavailable: "Authentication is not configured on the backend.",
@@ -274,7 +274,8 @@ export const translations = {
         routeNotFound: "The requested backend route was not found.",
         invalidRequest: "The backend could not read this request.",
         unexpectedServerError: "The backend encountered an unexpected error.",
-        network: "Could not reach the backend. Check the API URL and try again."
+        network: "Server unreachable or blocked. Check the deployed API URL and server CORS configuration.",
+        serverUnreachable: "Server unreachable or blocked. Check the deployed API URL and server CORS configuration."
       },
       dashboard: {
         welcome: "Welcome",
@@ -1024,7 +1025,8 @@ export const translations = {
         routeNotFound: "درخواست کردہ بیک اینڈ روٹ نہیں ملا۔",
         invalidRequest: "بیک اینڈ یہ درخواست نہیں پڑھ سکا۔",
         unexpectedServerError: "بیک اینڈ میں غیر متوقع خرابی ہوئی۔",
-        network: "بیک اینڈ سے رابطہ نہیں ہو سکا۔ API URL دیکھ کر دوبارہ کوشش کریں۔"
+        network: "سرور تک رسائی ممکن نہیں یا رابطہ مسدود ہے۔ تعینات API URL اور CORS ترتیب چیک کریں۔",
+        serverUnreachable: "سرور تک رسائی ممکن نہیں یا رابطہ مسدود ہے۔ تعینات API URL اور CORS ترتیب چیک کریں۔"
       },
       dashboard: {
         welcome: "خوش آمدید",

@@ -34,10 +34,11 @@ export default function Register() {
   const requestedRole = watch("requestedRole");
   const watchedPassword = watch("password");
   const password = typeof watchedPassword === "string" ? watchedPassword : "";
-  const hasMinimumLength = password.length >= 8;
+  const passwordLength = password?.length ?? 0;
+  const hasMinimumLength = passwordLength >= 8;
   const hasNumber = /\d/.test(password);
-  const strongPassword = hasMinimumLength && hasNumber && password.length >= 12 && /[^A-Za-z0-9]/.test(password);
-  const strength = password.length === 0
+  const strongPassword = hasMinimumLength && hasNumber && passwordLength >= 12 && /[^A-Za-z0-9]/.test(password);
+  const strength = passwordLength === 0
     ? 0
     : strongPassword
       ? 3

@@ -37,7 +37,7 @@ export function AuthProvider({ children }) {
           }
         })
         .catch((error) => {
-          if (active && error.response?.status !== 401) {
+          if (active && error?.response?.status !== 401) {
             setSessionError(error);
           }
         })

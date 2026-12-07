@@ -32,7 +32,7 @@ function BrandMark({ brand }) {
 export default function AuthLayout({ children, language, onLanguageChange, direction, copy }) {
   const [taglineIndex, setTaglineIndex] = useState(0);
   const taglines = Array.isArray(copy?.taglines) ? copy.taglines : [];
-  const taglineCount = taglines.length;
+  const taglineCount = taglines?.length ?? 0;
   const tagline = taglineCount > 0 ? taglines[taglineIndex % taglineCount] ?? "" : "";
 
   useEffect(() => {
