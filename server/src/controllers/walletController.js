@@ -1,6 +1,7 @@
 const Payment = require("../models/Payment");
 const User = require("../models/User");
 const AppError = require("../utils/AppError");
+const { emitWalletUpdate } = require("../utils/emitter");
 
 async function getWallet(req, res) {
   const [user, recentPayments] = await Promise.all([
@@ -47,6 +48,7 @@ async function topup(req, res) {
     throw new AppError(404, "User not found.");
   }
 
+  emitWalletUpdate(req.user._id, user.walletBalance);
   return res.status(200).json({
     success: true,
     label: "simulated",

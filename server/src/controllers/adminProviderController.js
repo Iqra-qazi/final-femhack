@@ -1,7 +1,7 @@
 const ProviderProfile = require("../models/ProviderProfile");
 const AppError = require("../utils/AppError");
 const createNotification = require("../utils/notify");
-const { emitNotification } = require("../utils/emitter");
+const { emitNotification, emitAdminEvent } = require("../utils/emitter");
 
 async function listProviders(req, res) {
   const filter = req.query.status ? { verificationStatus: req.query.status } : {};
@@ -52,6 +52,7 @@ async function verifyProvider(req, res) {
     "Your provider application has been verified."
   );
   emitNotification(notification);
+  emitAdminEvent("provider_verified");
 
   return res.status(200).json({ success: true, provider });
 }
@@ -68,6 +69,7 @@ async function rejectProvider(req, res) {
     `Your provider application was rejected: ${provider.rejectionReason}`
   );
   emitNotification(notification);
+  emitAdminEvent("provider_rejected");
 
   return res.status(200).json({ success: true, provider });
 }

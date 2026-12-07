@@ -133,12 +133,16 @@
       "name": "Admin",
       "item": [
         {
+          "name": "GET Admin stats",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/admin/stats" }
+        },
+        {
           "name": "GET Admin overview",
           "request": { "method": "GET", "url": "{{baseUrl}}/api/admin/overview" }
         },
         {
           "name": "GET Admin bookings (filters and pagination)",
-          "request": { "method": "GET", "url": "{{baseUrl}}/api/admin/bookings?status=Completed&category=Home%20Services&area=DHA&search=SH-2026&page=1&limit=10" }
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/admin/bookings?status=Completed&category=Home%20Services&area=DHA&from=2026-01-01&to=2026-12-31&search=SH-2026&page=1&limit=10" }
         },
         {
           "name": "GET Admin booking detail",

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   Bar,
   BarChart,
@@ -12,6 +12,10 @@ import { useOutletContext } from "react-router-dom";
 import Skeleton from "../components/Skeleton.jsx";
 import api from "../lib/api.js";
 import { formatPrice } from "../lib/bookingUtils.js";
+import { useSocket } from "../lib/socket.js";
+import useAdminRealtimeRefresh from "../hooks/useAdminRealtimeRefresh.js";
+import useDisconnectedPolling from "../hooks/useDisconnectedPolling.js";
+import { translations } from "../lib/i18n.js";
 
 const chartColor = "#B8A9FF";
 const axisStyle = { fill: "#FFF6E5", fontSize: 11 };
@@ -46,35 +50,44 @@ function AnalyticsChart({ title, data, dataKey, label }) {
 export default function AdminDashboard() {
   const { language, copy } = useOutletContext();
   const text = copy.dashboard;
-  const [overview, setOverview] = useState(null);
-  const [error, setError] = useState(false);
+  const [analytics, setAnalytics] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
+  const { connected } = useSocket();
+  const reload = useCallback(() => setReloadKey((key) => key + 1), []);
+  useAdminRealtimeRefresh(reload);
+  useDisconnectedPolling(reload, connected);
 
   useEffect(() => {
     let active = true;
-    setError(false);
-    api.get("/api/admin/overview")
+    setLoading(true);
+    setError("");
+    api.get("/api/admin/stats")
       .then(({ data }) => {
-        if (active) setOverview(data?.overview || null);
+        if (active && data?.stats) setAnalytics(data.stats);
+        else if (active) setError(text.loadError);
       })
       .catch(() => {
-        if (active) setError(true);
+        if (active) setError(text.loadError);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
       });
     return () => {
       active = false;
     };
-  }, [reloadKey]);
+  }, [reloadKey, text.loadError]);
 
-  const totals = overview?.totals;
-  const statusChartData = overview?.byStatus?.map((item) => ({
+  const statusChartData = analytics?.bookingsByStatus?.map((item) => ({
     ...item,
     status: copy.statuses[item.status] || item.status
   }));
-  const stats = [
-    { label: text.bookings, value: totals?.bookings, color: "text-saffron" },
-    { label: text.customers, value: totals?.customers, color: "text-lilac" },
-    { label: text.providers, value: totals?.verifiedProviders, color: "text-firoza" },
-    { label: text.revenue, value: totals ? formatPrice(totals.simulatedRevenue, language) : null, color: "text-terracotta" }
+  const statCards = [
+    { label: text.bookings, value: analytics?.total, color: "text-saffron" },
+    { label: text.completed, value: analytics?.completed, color: "text-firoza" },
+    { label: text.cancelled, value: analytics?.cancelled, color: "text-terracotta" },
+    { label: text.revenue, value: analytics ? formatPrice(analytics.simulatedRevenue, language) : null, color: "text-lilac" }
   ];
 
   return (
@@ -82,19 +95,25 @@ export default function AdminDashboard() {
       <header>
         <p className="text-xs font-bold uppercase tracking-[0.2em] text-saffron">{text.eyebrow}</p>
         <h1 className="mt-3 font-display text-3xl font-extrabold text-cream sm:text-4xl">{text.title}</h1>
-        <p className="mt-3 text-sm text-cream/60">{text.description}</p>
+        <p className="mt-3 flex items-center gap-2 text-sm text-cream/60">
+          {text.description}
+          <span className={`inline-flex items-center gap-2 rounded-full border border-lilac/15 px-3 py-1 text-xs font-semibold ${connected ? "text-firoza" : "text-terracotta"}`}>
+            <span className={`h-2 w-2 rounded-full ${connected ? "bg-firoza" : "bg-terracotta"}`} />
+            {translations[language].realtime.live}
+          </span>
+        </p>
       </header>
       {error ? (
         <section className="rounded-2xl border border-terracotta/40 bg-terracotta/10 p-5 text-sm" role="alert">
-          <p>{text.loadError}</p>
+          <p>{error}</p>
           <button type="button" onClick={() => setReloadKey((key) => key + 1)} className="mt-3 font-bold text-saffron underline">{copy.common.retry}</button>
         </section>
       ) : null}
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {stats.map((stat) => (
+        {statCards.map((stat) => (
           <article key={stat.label} className="rounded-2xl border border-lilac/15 bg-inkSoft p-5">
             <p className="text-sm font-semibold text-cream/65">{stat.label}</p>
-            {stat.value == null ? (
+            {loading || stat.value == null ? (
               <Skeleton className="mt-4 h-10 w-32" />
             ) : (
               <p className={`mt-4 font-display text-3xl font-extrabold ${stat.color}`}>{stat.value}</p>
@@ -102,11 +121,11 @@ export default function AdminDashboard() {
           </article>
         ))}
       </section>
-      {totals ? (
+      {analytics ? (
         <section className="grid gap-5 xl:grid-cols-3">
           <AnalyticsChart title={text.byStatus} data={statusChartData} dataKey="status" label={text.count} />
-          <AnalyticsChart title={text.byCategory} data={overview.byCategory} dataKey="category" label={text.count} />
-          <AnalyticsChart title={text.byArea} data={overview.byArea} dataKey="area" label={text.count} />
+          <AnalyticsChart title={text.byCategory} data={analytics.bookingsByCategory} dataKey="category" label={text.count} />
+          <AnalyticsChart title={text.byArea} data={analytics.bookingsByArea} dataKey="area" label={text.count} />
         </section>
       ) : null}
     </div>

@@ -21,7 +21,8 @@ function getAllowedOrigins() {
 function attachSockets(httpServer) {
   const io = new Server(httpServer, {
     cors: {
-      origin: getAllowedOrigins()
+      origin: getAllowedOrigins(),
+      credentials: true
     }
   });
 

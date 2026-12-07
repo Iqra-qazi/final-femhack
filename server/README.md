@@ -69,7 +69,8 @@ Base URL: `http://localhost:5000`
 - `GET /api/providers/me` — protected Provider route; returns your own profile and verification status.
 - `GET /api/providers?category=Home%20Services&area=Lahore` — protected; lists verified providers with their booking `id`, name, category, area, and a verified flag only.
 - `GET /api/admin/overview` — protected Admin route; returns booking counts by status/category/area, account/provider totals, and successful simulated payment total.
-- `GET /api/admin/bookings?status=Completed&category=Home%20Services&area=Lahore&search=SH-2026&page=1&limit=10` — protected Admin route; filtered, paginated booking records.
+- `GET /api/admin/stats` — protected Admin route; returns total/completed/cancelled bookings, simulated revenue, and booking breakdowns by status/category/area.
+- `GET /api/admin/bookings?status=Completed&category=Home%20Services&area=DHA&from=2026-01-01&to=2026-12-31&search=SH-2026&page=1&limit=10` — protected Admin route; filtered, paginated booking records, with page size capped at 100. Date filters apply to `scheduledAt`.
 - `GET /api/admin/bookings/:id` — protected Admin route; read-only booking detail including customer/provider names and status history.
 - `GET /api/admin/providers?status=pending` — protected Admin route; `status` may be `pending`, `verified`, or `rejected`, and may be omitted.
 - `GET /api/admin/providers/:id` — protected Admin route; returns the application including document URLs.
@@ -163,7 +164,7 @@ Errors use `{ "success": false, "message": "...", "errors": [] }`; `errors` is i
 - `src/utils/emitter.js` — sends privacy-filtered booking and notification events to their recipient rooms.
 - `src/routes/bookingRoutes.js` — protects, authorizes, and validates booking requests and status actions.
 - `src/controllers/bookingController.js` — creates numbered bookings and enforces ownership and lifecycle transitions.
-- `src/controllers/adminDashboardController.js` — returns Admin aggregate metrics and filtered, read-only booking records.
+- `src/controllers/adminDashboardController.js` — returns Admin aggregate stats and filtered, read-only booking records.
 - `src/routes/walletRoutes.js` — protects Customer wallet reads and validates simulated top-ups.
 - `src/controllers/walletController.js` — returns wallet balance/recent payments and applies simulated top-ups atomically.
 - `src/routes/paymentRoutes.js` — protects and validates idempotent booking payment requests.
@@ -176,7 +177,7 @@ Errors use `{ "success": false, "message": "...", "errors": [] }`; `errors` is i
 - `src/controllers/authController.js` — implements account registration, login, and current-user responses.
 - `src/routes/providerRoutes.js` — validates and registers provider application and verified-provider listing routes.
 - `src/controllers/providerController.js` — applies, reads, and safely lists provider profiles.
-- `src/routes/adminRoutes.js` — protects and validates Admin overview, booking, and provider-review routes.
+- `src/routes/adminRoutes.js` — protects and validates Admin stats, overview, booking, and provider-review routes.
 - `src/controllers/adminProviderController.js` — lists, reads, verifies, and rejects provider applications.
 - `scripts/socket-test.js` — logs in with argv credentials and prints custom Socket.IO events without printing the token.
 - `src/middleware/protect.js` — verifies Bearer JWTs and loads the current user.
@@ -191,7 +192,7 @@ Errors use `{ "success": false, "message": "...", "errors": [] }`; `errors` is i
 - `src/utils/roles.js` — centralizes the exact supported role names.
 - `src/utils/validateRequest.js` — converts express-validator results into standard API errors.
 - `src/utils/notify.js` — persists provider verification and rejection notifications.
-- `src/seed/run.js` — upserts the development accounts, provider profiles, and five services.
+- `src/seed/run.js` — upserts the development accounts, provider profiles, 17 services, synthetic bookings, and payments.
 
 ## Known issues
 

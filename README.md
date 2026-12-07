@@ -73,8 +73,10 @@ These predictable credentials and records are for local development only and mus
 - JWT registration/login, role-based protected routes, session restoration, and role-specific redirects.
 - Customer dashboard, service/provider selection, booking list/detail, cancellation, and status history.
 - Wallet balance, simulated top-up, server-priced booking payments with idempotency, and printable receipts.
-- Admin overview charts backed by server aggregates, provider verification/rejection, and read-only booking search/detail.
-- Express validation and role/ownership checks, MongoDB persistence, provider document uploads, and authenticated Socket.IO rooms/events.
+- Provider application uploads, verification status, assigned-job search, sequential status updates, and live booking alerts.
+- Admin aggregate stats/charts, provider verification/rejection, and read-only booking search/detail with scheduled-date filters.
+- Authenticated notification feeds and Socket.IO updates for booking and notification events.
+- Express validation and role/ownership checks, MongoDB persistence, and local provider document uploads.
 - A Postman collection covering the health check and every registered API route.
 
 ## AI tools used
@@ -86,8 +88,8 @@ GitHub Copilot was used for AI-assisted implementation and documentation; genera
 - Wallet top-ups and the Admin revenue label are simulated; there is no real payment gateway, payout, or accounting integration.
 - Uploaded provider documents use local `server/uploads` storage and static URLs, not Cloudinary or private object storage.
 - The frontend stores the JWT in `localStorage`; an HttpOnly secure-cookie session is not implemented.
-- Socket.IO events and authenticated rooms are implemented server-side, but the frontend does not subscribe to live events.
-- The Provider dashboard shows profile and assigned-booking data, but the `/become-provider` application form and provider status-update UI are still placeholders/API-only.
+- Socket.IO events are best-effort and are not queued; offline users can retrieve persisted notifications, while booking events require refreshing the relevant API page.
+- Provider documents use local disk storage and static URLs, not Cloudinary or private object storage.
 - External bill payments, email/SMS delivery, password recovery, reviews/ratings, and production monitoring are not implemented.
 - No automated end-to-end integration test suite is configured; API workflows require MongoDB and can be exercised manually or through Postman.
 - Demo seed credentials and development defaults are unsafe for shared or production deployments; rotate/remove them and configure real secrets before deployment.

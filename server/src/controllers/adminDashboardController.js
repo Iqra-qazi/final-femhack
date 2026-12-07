@@ -16,7 +16,7 @@ function getPagination(query) {
   return { page, limit, skip: (page - 1) * limit };
 }
 
-async function overview(req, res) {
+async function loadOverview() {
   const [
     bookings,
     customers,
@@ -69,20 +69,41 @@ async function overview(req, res) {
     .map((category) => ({ category, count: categoryCountMap.get(category) || 0 }))
     .sort((left, right) => right.count - left.count || left.category.localeCompare(right.category));
 
+  const statusCounts = new Map(byStatus.map((entry) => [entry.status, entry.count]));
+  return {
+    totals: {
+      bookings,
+      customers,
+      providers,
+      pendingProviders,
+      verifiedProviders,
+      simulatedRevenue: revenueResult[0]?.total || 0,
+      completed: statusCounts.get("Completed") || 0,
+      cancelled: statusCounts.get("Cancelled") || 0
+    },
+    byStatus,
+    byCategory,
+    byArea
+  };
+}
+
+async function overview(req, res) {
+  const overviewData = await loadOverview();
+  return res.status(200).json({ success: true, overview: overviewData });
+}
+
+async function stats(req, res) {
+  const overviewData = await loadOverview();
   return res.status(200).json({
     success: true,
-    overview: {
-      totals: {
-        bookings,
-        customers,
-        providers,
-        pendingProviders,
-        verifiedProviders,
-        simulatedRevenue: revenueResult[0]?.total || 0
-      },
-      byStatus,
-      byCategory,
-      byArea
+    stats: {
+      total: overviewData.totals.bookings,
+      completed: overviewData.totals.completed,
+      cancelled: overviewData.totals.cancelled,
+      simulatedRevenue: overviewData.totals.simulatedRevenue,
+      bookingsByStatus: overviewData.byStatus,
+      bookingsByCategory: overviewData.byCategory,
+      bookingsByArea: overviewData.byArea
     }
   });
 }
@@ -96,6 +117,15 @@ async function listBookings(req, res) {
   }
   if (req.query.area) {
     filter.area = req.query.area;
+  }
+  if (req.query.from || req.query.to) {
+    filter.scheduledAt = {};
+    if (req.query.from) {
+      filter.scheduledAt.$gte = new Date(`${req.query.from}T00:00:00.000Z`);
+    }
+    if (req.query.to) {
+      filter.scheduledAt.$lte = new Date(`${req.query.to}T23:59:59.999Z`);
+    }
   }
   if (req.query.search) {
     filter.trackingNumber = {
@@ -150,4 +180,4 @@ async function getBooking(req, res) {
   return res.status(200).json({ success: true, booking });
 }
 
-module.exports = { overview, listBookings, getBooking };
+module.exports = { overview, stats, listBookings, getBooking };

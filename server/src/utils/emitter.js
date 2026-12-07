@@ -84,6 +84,35 @@ function emitBookingStatus(booking) {
   }
 }
 
+function emitBookingCancelled(booking) {
+  if (!io) return;
+
+  try {
+    const bookingId = getId(booking?._id || booking?.bookingId);
+    const providerId = getId(booking?.provider);
+    const history = booking?.statusHistory;
+    const lastChange = Array.isArray(history) ? history[history.length - 1] : null;
+    if (
+      !bookingId
+      || !providerId
+      || typeof booking?.trackingNumber !== "string"
+      || !lastChange?.changedAt
+    ) {
+      console.error('Socket event "booking:status" skipped: cancellation fields are incomplete.');
+      return;
+    }
+
+    emitToRooms("booking:status", [`user:${providerId}`], {
+      bookingId,
+      trackingNumber: booking.trackingNumber,
+      status: "Cancelled",
+      changedAt: lastChange.changedAt
+    });
+  } catch (error) {
+    console.error('Socket event "booking:status" cancellation could not be prepared:', error.message);
+  }
+}
+
 function emitNotification(notification) {
   if (!io) return;
 
@@ -110,9 +139,57 @@ function emitNotification(notification) {
   }
 }
 
+function emitAdminEvent(type, payload = {}) {
+  if (!io) return;
+
+  try {
+    const allowedTypes = new Set([
+      "booking_new",
+      "booking_status",
+      "booking_cancelled",
+      "payment_succeeded",
+      "provider_application",
+      "provider_verified",
+      "provider_rejected"
+    ]);
+    if (!allowedTypes.has(type)) {
+      console.error('Socket event "admin:update" skipped: event type is not allowed.');
+      return;
+    }
+
+    const safePayload = { type };
+    const bookingId = getId(payload.bookingId);
+    if (bookingId) safePayload.bookingId = bookingId;
+    if (typeof payload.trackingNumber === "string") {
+      safePayload.trackingNumber = payload.trackingNumber;
+    }
+    emitToRooms("admin:update", ["role:Admin"], safePayload);
+  } catch (error) {
+    console.error('Socket event "admin:update" could not be prepared:', error.message);
+  }
+}
+
+function emitWalletUpdate(userId, balance) {
+  if (!io) return;
+
+  try {
+    const id = getId(userId);
+    if (!id || !Number.isSafeInteger(balance)) {
+      console.error('Socket event "wallet:update" skipped: wallet fields are incomplete.');
+      return;
+    }
+    emitToRooms("wallet:update", [`user:${id}`], { balance });
+  } catch (error) {
+    console.error('Socket event "wallet:update" could not be prepared:', error.message);
+  }
+}
+
 module.exports = {
   setSocketServer,
   emitBookingNew,
   emitBookingStatus,
-  emitNotification
+  emitBookingCancelled,
+  emitNotification,
+  emitAdminEvent,
+  emitWalletUpdate
 };

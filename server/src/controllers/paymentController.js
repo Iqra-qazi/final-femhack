@@ -4,7 +4,11 @@ const User = require("../models/User");
 const AppError = require("../utils/AppError");
 const { isOwner } = require("../middleware/ownership");
 const createNotification = require("../utils/notify");
-const { emitNotification } = require("../utils/emitter");
+const {
+  emitNotification,
+  emitWalletUpdate,
+  emitAdminEvent
+} = require("../utils/emitter");
 const { ROLES } = require("../utils/roles");
 
 function paymentResult(payment) {
@@ -67,7 +71,7 @@ async function payBooking(req, res) {
     { _id: customerId, walletBalance: { $gte: booking.price } },
     { $inc: { walletBalance: -booking.price } },
     { new: true, runValidators: true }
-  ).select("_id");
+  ).select("_id walletBalance");
 
   if (!debitedUser) {
     await Payment.updateOne({ _id: payment._id }, { $set: { status: "failed" } });
@@ -126,6 +130,11 @@ async function payBooking(req, res) {
   if (!completedPayment || completedPayment.status !== "succeeded") {
     throw new AppError(500, "Payment could not be finalized.");
   }
+  emitWalletUpdate(customerId, debitedUser.walletBalance);
+  emitAdminEvent("payment_succeeded", {
+    bookingId: paidBooking._id,
+    trackingNumber: paidBooking.trackingNumber
+  });
   return res.status(200).json({
     success: true,
     payment: paymentResult(completedPayment)

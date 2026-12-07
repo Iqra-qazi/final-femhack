@@ -3,6 +3,7 @@ const { isOwner } = require("../middleware/ownership");
 const ProviderProfile = require("../models/ProviderProfile");
 const AppError = require("../utils/AppError");
 const { deleteUploadedFiles } = require("../middleware/upload");
+const { emitAdminEvent } = require("../utils/emitter");
 
 function toOwnProfile(profile) {
   return {
@@ -58,6 +59,7 @@ async function apply(req, res) {
       throw new AppError(409, "Provider profile changed; please try again.");
     }
 
+    emitAdminEvent("provider_application");
     return res.status(200).json({
       success: true,
       profile: toOwnProfile(profile)

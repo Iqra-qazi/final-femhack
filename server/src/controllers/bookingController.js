@@ -4,7 +4,13 @@ const ProviderProfile = require("../models/ProviderProfile");
 const Service = require("../models/Service");
 const AppError = require("../utils/AppError");
 const createNotification = require("../utils/notify");
-const { emitBookingNew, emitBookingStatus, emitNotification } = require("../utils/emitter");
+const {
+  emitBookingNew,
+  emitBookingStatus,
+  emitBookingCancelled,
+  emitNotification,
+  emitAdminEvent
+} = require("../utils/emitter");
 const { NEXT_BOOKING_STATUS } = require("../utils/bookingStatuses");
 const { ROLES } = require("../utils/roles");
 const { isOwner } = require("../middleware/ownership");
@@ -103,6 +109,10 @@ async function create(req, res) {
     serviceName: service.name
   });
   emitNotification(notification);
+  emitAdminEvent("booking_new", {
+    bookingId: booking._id,
+    trackingNumber: booking.trackingNumber
+  });
 
   return res.status(201).json({ success: true, booking });
 }
@@ -145,6 +155,7 @@ async function listMine(req, res) {
 
 async function getById(req, res) {
   const booking = await Booking.findById(req.params.id)
+    .populate({ path: "customer", select: "name" })
     .populate({ path: "service", select: "name category basePrice active" })
     .populate({ path: "provider", select: "name" });
 
@@ -213,6 +224,10 @@ async function updateStatus(req, res) {
   );
   emitBookingStatus(updatedBooking);
   emitNotification(notification);
+  emitAdminEvent("booking_status", {
+    bookingId: updatedBooking._id,
+    trackingNumber: updatedBooking.trackingNumber
+  });
 
   return res.status(200).json({ success: true, booking: updatedBooking });
 }
@@ -255,8 +270,12 @@ async function cancel(req, res) {
     `Booking ${updatedBooking.trackingNumber} has been cancelled.`,
     updatedBooking._id
   );
-  emitBookingStatus(updatedBooking);
+  emitBookingCancelled(updatedBooking);
   emitNotification(notification);
+  emitAdminEvent("booking_cancelled", {
+    bookingId: updatedBooking._id,
+    trackingNumber: updatedBooking.trackingNumber
+  });
 
   return res.status(200).json({ success: true, booking: updatedBooking });
 }

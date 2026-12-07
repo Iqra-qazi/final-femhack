@@ -11,6 +11,8 @@ import PayButton from "../components/PayButton.jsx";
 import EmptyState from "../components/EmptyState.jsx";
 import Skeleton from "../components/Skeleton.jsx";
 import StatusChip from "../components/StatusChip.jsx";
+import { useSocket } from "../lib/socket.js";
+import useDisconnectedPolling from "../hooks/useDisconnectedPolling.js";
 
 export default function BookingDetail() {
   const { id } = useParams();
@@ -24,6 +26,39 @@ export default function BookingDetail() {
   const [cancelBusy, setCancelBusy] = useState(false);
   const [cancelError, setCancelError] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
+  const { connected } = useSocket();
+
+  useDisconnectedPolling(() => setReloadKey((key) => key + 1), connected);
+
+  useEffect(() => {
+    function handleBookingStatus(event) {
+      const update = event.detail;
+      if (update?.bookingId !== id || typeof update.status !== "string" || !update.changedAt) return;
+      setBooking((current) => {
+        if (!current) return current;
+        const history = Array.isArray(current.statusHistory) ? current.statusHistory : [];
+        if (current.status === update.status && history.some((entry) => entry.changedAt === update.changedAt)) {
+          return current;
+        }
+        return {
+          ...current,
+          status: update.status,
+          statusHistory: [
+            ...history,
+            {
+              status: update.status,
+              changedByRole: "Provider",
+              changedAt: update.changedAt,
+              note: ""
+            }
+          ]
+        };
+      });
+    }
+
+    window.addEventListener("sahulat:booking:status", handleBookingStatus);
+    return () => window.removeEventListener("sahulat:booking:status", handleBookingStatus);
+  }, [id]);
 
   useEffect(() => {
     let active = true;
@@ -72,7 +107,12 @@ export default function BookingDetail() {
     try {
       const { data } = await api.patch(`/api/bookings/${booking._id}/cancel`, {});
       if (!data?.booking) throw new Error(copy.detail.cancelError);
-      setBooking(data.booking);
+      setBooking((current) => current ? ({
+        ...current,
+        ...data.booking,
+        service: current.service,
+        provider: current.provider
+      }) : data.booking);
       setCancelOpen(false);
     } catch (error) {
       setCancelError(error.response?.data?.message || copy.detail.cancelError);

@@ -1,6 +1,13 @@
+import { useCallback, useEffect, useState } from "react";
 import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
 import useAuthLanguage from "../hooks/useAuthLanguage.js";
+import useDisconnectedPolling from "../hooks/useDisconnectedPolling.js";
+import api from "../lib/api.js";
+import { useSocket } from "../lib/socket.js";
+import { formatPrice } from "../lib/bookingUtils.js";
+import ConnectionStatus from "./ConnectionStatus.jsx";
+import NotificationBell from "./NotificationBell.jsx";
 import { translations } from "../lib/i18n.js";
 
 function navClassName({ isActive }) {
@@ -12,11 +19,38 @@ function navClassName({ isActive }) {
 }
 
 export default function CustomerLayout() {
-  const { logout } = useAuth();
+  const { logout, user } = useAuth();
   const { language, setLanguage, direction } = useAuthLanguage();
   const copy = translations[language].customer;
   const languageCopy = translations[language].language;
   const navigate = useNavigate();
+  const { socket, connected } = useSocket();
+  const [balance, setBalance] = useState(user?.walletBalance ?? null);
+  const [balanceUnavailable, setBalanceUnavailable] = useState(false);
+  const refreshBalance = useCallback(async () => {
+    try {
+      const { data } = await api.get("/api/wallet");
+      setBalance(data.balance);
+      setBalanceUnavailable(false);
+    } catch {
+      setBalanceUnavailable(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    refreshBalance().catch(() => {});
+  }, [refreshBalance]);
+
+  useEffect(() => {
+    if (!socket) return undefined;
+    const handleWalletUpdate = (update) => {
+      if (Number.isSafeInteger(update?.balance)) setBalance(update.balance);
+    };
+    socket.on("wallet:update", handleWalletUpdate);
+    return () => socket.off("wallet:update", handleWalletUpdate);
+  }, [socket]);
+
+  useDisconnectedPolling(refreshBalance, connected);
 
   function handleLogout() {
     logout();
@@ -47,6 +81,9 @@ export default function CustomerLayout() {
           </nav>
 
           <div className="order-2 ms-auto flex shrink-0 items-center gap-2 lg:order-3 lg:ms-0">
+            {balance != null ? <span className="hidden text-xs font-bold text-firoza sm:inline">{formatPrice(balance, language)}</span> : balanceUnavailable ? <span className="hidden text-xs text-terracotta sm:inline">{translations[language].realtime.balanceUnavailable}</span> : null}
+            <ConnectionStatus language={language} />
+            <NotificationBell language={language} />
             <button
               type="button"
               onClick={() => setLanguage(language === "en" ? "ur" : "en")}

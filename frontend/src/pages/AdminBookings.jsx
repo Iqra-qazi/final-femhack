@@ -1,10 +1,13 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link, useOutletContext } from "react-router-dom";
 import EmptyState from "../components/EmptyState.jsx";
 import Skeleton from "../components/Skeleton.jsx";
 import StatusChip from "../components/StatusChip.jsx";
 import api from "../lib/api.js";
 import { BOOKING_STATUSES, formatPrice } from "../lib/bookingUtils.js";
+import { useSocket } from "../lib/socket.js";
+import useAdminRealtimeRefresh from "../hooks/useAdminRealtimeRefresh.js";
+import useDisconnectedPolling from "../hooks/useDisconnectedPolling.js";
 
 export default function AdminBookings() {
   const { language, copy } = useOutletContext();
@@ -14,6 +17,8 @@ export default function AdminBookings() {
   const [status, setStatus] = useState("");
   const [category, setCategory] = useState("");
   const [area, setArea] = useState("");
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
   const [searchDraft, setSearchDraft] = useState("");
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
@@ -21,12 +26,16 @@ export default function AdminBookings() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
+  const { connected } = useSocket();
+  const reload = useCallback(() => setReloadKey((key) => key + 1), []);
+  useAdminRealtimeRefresh(reload);
+  useDisconnectedPolling(reload, connected);
 
   useEffect(() => {
     api.get("/api/admin/overview")
       .then(({ data }) => setOverview(data?.overview || null))
       .catch(() => setOverview(null));
-  }, []);
+  }, [reloadKey]);
 
   useEffect(() => {
     let active = true;
@@ -37,6 +46,8 @@ export default function AdminBookings() {
     if (category) params.set("category", category);
     if (area) params.set("area", area);
     if (search) params.set("search", search);
+    if (from) params.set("from", from);
+    if (to) params.set("to", to);
     api.get(`/api/admin/bookings?${params.toString()}`)
       .then(({ data }) => {
         if (!active) return;
@@ -52,7 +63,7 @@ export default function AdminBookings() {
     return () => {
       active = false;
     };
-  }, [page, status, category, area, search, reloadKey]);
+  }, [page, status, category, area, search, from, to, reloadKey]);
 
   function applySearch(event) {
     event.preventDefault();
@@ -76,7 +87,7 @@ export default function AdminBookings() {
       </header>
 
       <section className="rounded-3xl border border-lilac/15 bg-inkSoft p-5 sm:p-6">
-        <form onSubmit={applySearch} className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <form onSubmit={applySearch} className="grid gap-4 sm:grid-cols-2 xl:grid-cols-6">
           <label className="text-sm font-semibold text-cream">
             {text.search}
             <input value={searchDraft} onChange={(event) => setSearchDraft(event.target.value)} placeholder={text.searchPlaceholder} className="mt-2 min-h-11 w-full rounded-xl border border-lilac/25 bg-ink px-3 text-sm text-cream outline-none focus:border-saffron" />
@@ -102,7 +113,15 @@ export default function AdminBookings() {
               {(overview?.byArea || []).map((item) => <option key={item.area} value={item.area}>{item.area}</option>)}
             </select>
           </label>
-          <button type="submit" className="min-h-11 rounded-full bg-saffron px-5 text-sm font-bold text-ink sm:col-span-2 xl:col-span-4 xl:justify-self-start">{text.apply}</button>
+          <label className="text-sm font-semibold text-cream">
+            {text.from}
+            <input type="date" value={from} max={to || undefined} onChange={(event) => { setFrom(event.target.value); setPage(1); }} className="mt-2 min-h-11 w-full rounded-xl border border-lilac/25 bg-ink px-3 text-cream" />
+          </label>
+          <label className="text-sm font-semibold text-cream">
+            {text.to}
+            <input type="date" value={to} min={from || undefined} onChange={(event) => { setTo(event.target.value); setPage(1); }} className="mt-2 min-h-11 w-full rounded-xl border border-lilac/25 bg-ink px-3 text-cream" />
+          </label>
+          <button type="submit" className="min-h-11 rounded-full bg-saffron px-5 text-sm font-bold text-ink sm:col-span-2 xl:col-span-6 xl:justify-self-start">{text.apply}</button>
         </form>
       </section>
 
