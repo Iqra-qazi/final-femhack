@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import api, { AUTH_TOKEN_KEY } from "../lib/api.js";
+import { startRealtime, stopRealtime } from "../lib/realtime.js";
 
 const AuthContext = createContext(null);
 
@@ -13,6 +14,7 @@ export function AuthProvider({ children }) {
     let active = true;
 
     function clearUser() {
+      stopRealtime();
       localStorage.removeItem(AUTH_TOKEN_KEY);
       setToken(null);
       setUser(null);
@@ -54,6 +56,16 @@ export function AuthProvider({ children }) {
     };
   }, []);
 
+  useEffect(() => {
+    if (!token || !user) {
+      stopRealtime();
+      return undefined;
+    }
+
+    startRealtime(token, user.role);
+    return stopRealtime;
+  }, [token, user?.id, user?._id]);
+
   const acceptSession = useCallback((data, action) => {
     if (!data?.user || typeof data.token !== "string" || !data.token) {
       throw new Error(`The ${action} response did not include a user and token.`);
@@ -86,6 +98,7 @@ export function AuthProvider({ children }) {
   }, [acceptSession]);
 
   const logout = useCallback(() => {
+    stopRealtime();
     localStorage.removeItem(AUTH_TOKEN_KEY);
     setToken(null);
     setUser(null);

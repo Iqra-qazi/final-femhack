@@ -1,6 +1,6 @@
 # Sahulat API foundation
 
-CommonJS Express API with MongoDB/Mongoose models, JWT authentication, role checks, Socket.IO events, and seed data.
+CommonJS Express API with MongoDB/Mongoose models, JWT authentication, role checks, protected realtime polling for Vercel, local Socket.IO events, and seed data.
 
 ## Run locally
 
@@ -107,9 +107,15 @@ Idempotency in three steps: a customer/key pair is stored with a unique database
 - `PATCH /api/notifications/read-all` — marks the signed-in user's unread notifications as read.
 - `PATCH /api/notifications/:id/read` — marks an owned notification as read.
 
-### Socket.IO events
+### Realtime polling
 
-Connect to the API origin with `auth: { token: "<JWT>" }`; unauthenticated sockets are rejected. Each connection joins only its own `user:<id>` room and `role:<role>` room. Clients cannot request room membership.
+- `GET /api/events?since=2026-01-01T00%3A00%3A00.000Z` — protected; returns at most 100 changed bookings and 100 new notifications visible to the signed-in user, unread count, that user's wallet balance, and server time. Admin responses include `statsChanged: true` when booking, provider-profile, or successful-payment data changed.
+
+Vercel uses this endpoint; the frontend polls every three seconds, pauses while hidden, and backs off to ten seconds on errors. Booking queries are filtered by customer ownership, assigned provider, or Admin role.
+
+### Local Socket.IO events
+
+Socket.IO starts only with local `src/server.js` development. Connect to the API origin with `auth: { token: "<JWT>" }`; unauthenticated sockets are rejected. Each connection joins only its own `user:<id>` room and `role:<role>` room. Clients cannot request room membership. The Vercel function does not attach Socket.IO.
 
 | Event | Room | Payload |
 | --- | --- | --- |
@@ -149,14 +155,16 @@ Errors use `{ "success": false, "message": "...", "errors": [] }`; `errors` is i
 - `.gitignore` — excludes locally uploaded documents from version control.
 - `README.md` — setup instructions, seeded development credentials, endpoints, file explanations, and known limitations.
 - `src/config/env.js` — loads and validates the server environment.
-- `src/config/db.js` — connects Mongoose to `MONGO_URI`.
-- `src/app.js` — configures Express, static uploads, health/auth/provider/Admin/booking/service/wallet/payment/notification routes, and error handling.
-- `src/server.js` — validates configuration, connects MongoDB, creates the HTTP server, and attaches Socket.IO.
+- `src/config/db.js` — connects Mongoose to `MONGO_URI` and caches the connection promise for serverless reuse.
+- `src/app.js` — configures Express, CORS, static uploads, health/auth/provider/Admin/booking/service/wallet/payment/notification/events routes, and error handling.
+- `src/server.js` — local startup only; validates configuration, connects MongoDB, creates the HTTP server, and attaches Socket.IO outside Vercel.
+- `api/index.js` — exports the Express app as the Vercel function without listening on a port.
+- `vercel.json` — rewrites backend paths to the Vercel function.
 - `src/sockets/index.js` — authenticates sockets with the Bearer JWT secret and joins user/role rooms.
 - `src/models/User.js` — defines user identity, role, password hash, and integer wallet balance.
 - `src/models/ProviderProfile.js` — defines provider category, area, documents, and verification state.
 - `src/models/Service.js` — defines service names, categories, integer base prices, and active state.
-- `src/models/Booking.js` — defines booking data, status, status history, and payment state.
+- `src/models/Booking.js` — defines booking data, status history, payment state, timestamps, and polling indexes.
 - `src/models/Notification.js` — defines persisted user notifications.
 - `src/models/Payment.js` — defines payment states, paid timestamps, idempotency keys, and unique payment indexes.
 - `src/models/Counter.js` — defines named integer counters for atomic booking tracking numbers.
@@ -171,6 +179,8 @@ Errors use `{ "success": false, "message": "...", "errors": [] }`; `errors` is i
 - `src/controllers/paymentController.js` — charges booking prices, handles idempotent retries, notifies both parties, and returns authorized receipts.
 - `src/routes/notificationRoutes.js` — protects and validates notification listing and read actions.
 - `src/controllers/notificationController.js` — lists, counts, and marks the signed-in user's notifications.
+- `src/routes/eventsRoutes.js` — protects and validates the polling cursor.
+- `src/controllers/eventsController.js` — returns ownership-filtered changes, notifications, unread count, wallet balance, and server time.
 - `src/routes/serviceRoutes.js` — protects and validates active service listing.
 - `src/controllers/serviceController.js` — returns active services with an optional category filter.
 - `src/routes/authRoutes.js` — validates and registers the auth, current-user, and RBAC-check routes.
@@ -183,7 +193,7 @@ Errors use `{ "success": false, "message": "...", "errors": [] }`; `errors` is i
 - `src/middleware/protect.js` — verifies Bearer JWTs and loads the current user.
 - `src/middleware/authorize.js` — restricts requests to the specified exact roles.
 - `src/middleware/ownership.js` — provides reusable resource ownership checks.
-- `src/middleware/upload.js` — configures local Multer storage, type/size/count limits, and uploaded-file cleanup.
+- `src/middleware/upload.js` — uses local disk storage in development and memory plus Cloudinary in production, with upload validation and cleanup.
 - `src/middleware/errorHandler.js` — formats operational, validation, Multer, and server errors consistently.
 - `src/middleware/notFound.js` — forwards unmatched routes to the central error handler.
 - `src/utils/AppError.js` — represents expected HTTP errors with status and optional validation details.
@@ -199,9 +209,9 @@ Errors use `{ "success": false, "message": "...", "errors": [] }`; `errors` is i
 - Top-ups are simulated wallet credits only; there is no real payment provider or top-up transaction ledger.
 - Payment debit, booking update, payment completion, and notification writes are separate MongoDB operations rather than one transaction; the code compensates a failed booking claim with a wallet refund, but a database/process failure between writes may require manual reconciliation.
 - Booking changes and notification writes are separate MongoDB operations, so a notification write can fail after a booking change has persisted.
-- Socket.IO events are best-effort and are not queued or replayed; offline users must read persisted notifications or bookings through the HTTP API.
+- Local Socket.IO events are best-effort and are not queued or replayed; deployed clients use protected polling, while offline users retrieve stored notifications through the HTTP API.
 - Email verification, password reset, rate limiting, and production secret management are not included.
 - Local server startup requires MongoDB to be running; `/api/health` reports database readiness.
-- Uploaded documents are served as static files under `/uploads`; the URLs are not access-controlled, so use only test documents until private file delivery is added.
-- Upload checks the supplied MIME type and matching extension but does not inspect file signatures; replaced application documents are not automatically removed from disk.
+- Local uploaded documents are served as static files under `/uploads`; the URLs are not access-controlled, so use only test documents until private file delivery is added. Vercel uploads require all `CLOUDINARY_*` variables and are limited to 1 MB per file.
+- Upload checks the supplied MIME type and matching extension but does not inspect file signatures; replaced application documents are not automatically removed from storage.
 - Provider status updates and notification creation are separate MongoDB writes, so notification persistence failure can occur after a review status has changed.

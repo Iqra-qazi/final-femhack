@@ -6,7 +6,7 @@ import Skeleton from "../components/Skeleton.jsx";
 import VerificationBanner from "../components/VerificationBanner.jsx";
 import api from "../lib/api.js";
 
-const MAX_FILE_SIZE = 5 * 1024 * 1024;
+const MAX_FILE_SIZE = import.meta.env.PROD ? 1024 * 1024 : 5 * 1024 * 1024;
 const MAX_FILES = 3;
 const ALLOWED_FILES = {
   "application/pdf": [".pdf"],
@@ -18,7 +18,11 @@ function validateFiles(value, copy) {
   const files = Array.from(value || []);
   if (files.length > MAX_FILES) return copy.application.filesTooMany;
   for (const file of files) {
-    if (file.size > MAX_FILE_SIZE) return copy.application.fileTooLarge;
+    if (file.size > MAX_FILE_SIZE) {
+      return import.meta.env.PROD
+        ? copy.application.fileTooLargeProduction
+        : copy.application.fileTooLarge;
+    }
     const extension = file.name.toLowerCase().slice(file.name.lastIndexOf("."));
     if (!ALLOWED_FILES[file.type]?.includes(extension)) return copy.application.fileType;
   }
@@ -210,7 +214,11 @@ export default function BecomeProvider() {
 
               <div>
                 <span className="block text-sm font-semibold text-cream">{copy.application.documents}</span>
-                <p className="mt-1 text-xs leading-5 text-cream/55">{copy.application.documentsHint}</p>
+                <p className="mt-1 text-xs leading-5 text-cream/55">
+                  {import.meta.env.PROD
+                    ? copy.application.documentsHintProduction
+                    : copy.application.documentsHint}
+                </p>
                 <label
                   onDragOver={(event) => event.preventDefault()}
                   onDrop={handleDrop}
@@ -246,7 +254,7 @@ export default function BecomeProvider() {
                   <ul className="mt-2 space-y-2">
                     {profile.documents.map((document) => (
                       <li key={document.url}>
-                        <a href={`${apiOrigin()}${document.url}`} target="_blank" rel="noreferrer" className="text-sm text-firoza underline underline-offset-4">
+                        <a href={new URL(document.url, `${apiOrigin()}/`).toString()} target="_blank" rel="noreferrer" className="text-sm text-firoza underline underline-offset-4">
                           {document.name}
                         </a>
                       </li>

@@ -5,9 +5,7 @@ import Skeleton from "../components/Skeleton.jsx";
 import StatusChip from "../components/StatusChip.jsx";
 import api from "../lib/api.js";
 import { BOOKING_STATUSES, formatPrice } from "../lib/bookingUtils.js";
-import { useSocket } from "../lib/socket.js";
 import useAdminRealtimeRefresh from "../hooks/useAdminRealtimeRefresh.js";
-import useDisconnectedPolling from "../hooks/useDisconnectedPolling.js";
 
 export default function AdminBookings() {
   const { language, copy } = useOutletContext();
@@ -26,10 +24,8 @@ export default function AdminBookings() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
-  const { connected } = useSocket();
   const reload = useCallback(() => setReloadKey((key) => key + 1), []);
   useAdminRealtimeRefresh(reload);
-  useDisconnectedPolling(reload, connected);
 
   useEffect(() => {
     api.get("/api/admin/overview")

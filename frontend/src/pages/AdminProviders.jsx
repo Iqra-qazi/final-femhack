@@ -5,9 +5,7 @@ import EmptyState from "../components/EmptyState.jsx";
 import RejectProviderModal from "../components/RejectProviderModal.jsx";
 import Skeleton from "../components/Skeleton.jsx";
 import api from "../lib/api.js";
-import { useSocket } from "../lib/socket.js";
 import useAdminRealtimeRefresh from "../hooks/useAdminRealtimeRefresh.js";
-import useDisconnectedPolling from "../hooks/useDisconnectedPolling.js";
 
 const statusClass = {
   pending: "border-saffron/35 bg-saffron/10 text-saffron",
@@ -30,10 +28,8 @@ export default function AdminProviders() {
   const [detailLoading, setDetailLoading] = useState(false);
   const [busy, setBusy] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
-  const { connected } = useSocket();
   const reload = useCallback(() => setReloadKey((key) => key + 1), []);
   useAdminRealtimeRefresh(reload);
-  useDisconnectedPolling(reload, connected);
 
   useEffect(() => {
     let active = true;

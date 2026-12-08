@@ -6,8 +6,6 @@ import { useAuth } from "../context/AuthContext.jsx";
 import BookingCard from "../components/BookingCard.jsx";
 import EmptyState from "../components/EmptyState.jsx";
 import Skeleton from "../components/Skeleton.jsx";
-import { useSocket } from "../lib/socket.js";
-import useDisconnectedPolling from "../hooks/useDisconnectedPolling.js";
 
 function getStatusTotal(status) {
   const params = new URLSearchParams({ status, page: "1", limit: "1" });
@@ -20,15 +18,17 @@ export default function CustomerDashboard() {
   const [dashboard, setDashboard] = useState(null);
   const [failed, setFailed] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
-  const { connected } = useSocket();
-  useDisconnectedPolling(() => setReloadKey((key) => key + 1), connected);
 
   useEffect(() => {
-    function handleBookingStatus() {
+    function handleBookingChange() {
       setReloadKey((key) => key + 1);
     }
-    window.addEventListener("sahulat:booking:status", handleBookingStatus);
-    return () => window.removeEventListener("sahulat:booking:status", handleBookingStatus);
+    window.addEventListener("sahulat:booking:created", handleBookingChange);
+    window.addEventListener("sahulat:booking:status", handleBookingChange);
+    return () => {
+      window.removeEventListener("sahulat:booking:created", handleBookingChange);
+      window.removeEventListener("sahulat:booking:status", handleBookingChange);
+    };
   }, []);
 
   useEffect(() => {

@@ -9,9 +9,8 @@ import {
 } from "react";
 import { useAuth } from "./AuthContext.jsx";
 import api from "../lib/api.js";
-import { createSocket, disconnectSocket, useSocket } from "../lib/socket.js";
+import { subscribeRealtime, useRealtimeStatus } from "../lib/realtime.js";
 import { translations } from "../lib/i18n.js";
-import useDisconnectedPolling from "../hooks/useDisconnectedPolling.js";
 
 const NotificationContext = createContext(null);
 
@@ -22,7 +21,7 @@ function getLanguageCopy() {
 export function NotificationProvider({ children }) {
   const { user, token, logout } = useAuth();
   const userId = user?.id || user?._id || null;
-  const { socket, connected, connecting } = useSocket();
+  const { connected, connecting } = useRealtimeStatus();
   const [notifications, setNotifications] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [notificationError, setNotificationError] = useState("");
@@ -60,11 +59,8 @@ export function NotificationProvider({ children }) {
       setNotificationsLoading(false);
     }
   }, [token, userId]);
-  useDisconnectedPolling(refreshNotifications, connected, Boolean(token && userId));
-
   useEffect(() => {
     if (!token || !userId) {
-      disconnectSocket();
       setNotifications([]);
       setUnreadCount(0);
       notificationIds.current.clear();
@@ -74,8 +70,6 @@ export function NotificationProvider({ children }) {
     }
 
     let active = true;
-    const connection = createSocket(token);
-    if (!connection) return undefined;
     refreshNotifications();
 
     function handleNotification(notification) {
@@ -103,6 +97,11 @@ export function NotificationProvider({ children }) {
       showToast(`${getLanguageCopy().newBooking}: ${booking?.trackingNumber || ""}`.trim());
     }
 
+    function handleBookingCreated(booking) {
+      if (!active) return;
+      window.dispatchEvent(new CustomEvent("sahulat:booking:created", { detail: booking }));
+    }
+
     function handleBookingStatus(booking) {
       if (!active) return;
       window.dispatchEvent(new CustomEvent("sahulat:booking:status", { detail: booking }));
@@ -110,21 +109,39 @@ export function NotificationProvider({ children }) {
     }
 
     function handleConnectionError(error) {
-      if (error.message === "Unauthorized") logout();
+      if (error?.message === "Unauthorized") logout();
     }
 
-    connection.on("notification:new", handleNotification);
-    connection.on("booking:new", handleBookingNew);
-    connection.on("booking:status", handleBookingStatus);
-    connection.on("connect_error", handleConnectionError);
+    function handleUnreadCount(update) {
+      if (active && typeof update?.unreadCount === "number") {
+        setUnreadCount(update.unreadCount);
+      }
+    }
+
+    function handleWalletUpdate(update) {
+      if (!active) return;
+      window.dispatchEvent(new CustomEvent("sahulat:wallet:update", { detail: update }));
+    }
+
+    function handleAdminUpdate(update) {
+      if (!active) return;
+      window.dispatchEvent(new CustomEvent("sahulat:admin:update", { detail: update }));
+    }
+
+    const unsubscribe = [
+      subscribeRealtime("notification:new", handleNotification),
+      subscribeRealtime("booking:new", handleBookingNew),
+      subscribeRealtime("booking:created", handleBookingCreated),
+      subscribeRealtime("booking:status", handleBookingStatus),
+      subscribeRealtime("unread-count", handleUnreadCount),
+      subscribeRealtime("wallet:update", handleWalletUpdate),
+      subscribeRealtime("admin:update", handleAdminUpdate),
+      subscribeRealtime("realtime:connect_error", handleConnectionError)
+    ];
 
     return () => {
       active = false;
-      connection.off("notification:new", handleNotification);
-      connection.off("booking:new", handleBookingNew);
-      connection.off("booking:status", handleBookingStatus);
-      connection.off("connect_error", handleConnectionError);
-      disconnectSocket();
+      unsubscribe.forEach((removeListener) => removeListener());
     };
   }, [token, userId, refreshNotifications, showToast, logout]);
 
@@ -148,7 +165,6 @@ export function NotificationProvider({ children }) {
   }, []);
 
   const value = useMemo(() => ({
-    socket,
     connected,
     connecting,
     notifications,
@@ -161,7 +177,6 @@ export function NotificationProvider({ children }) {
     toast,
     dismissToast: () => setToast(null)
   }), [
-    socket,
     connected,
     connecting,
     notifications,

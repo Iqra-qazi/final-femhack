@@ -8,8 +8,6 @@ import api from "../lib/api.js";
 import { useAuth } from "../context/AuthContext.jsx";
 import { formatDateTime, formatPrice } from "../lib/bookingUtils.js";
 import { translations } from "../lib/i18n.js";
-import { useSocket } from "../lib/socket.js";
-import useDisconnectedPolling from "../hooks/useDisconnectedPolling.js";
 
 const IN_PROGRESS_STATUSES = ["Accepted", "On the way", "In Progress"];
 
@@ -32,9 +30,7 @@ export default function ProviderDashboard() {
   const [error, setError] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
   const seenJobs = useRef(new Set());
-  const { connected } = useSocket();
   const reloadDashboard = useCallback(() => setReloadKey((key) => key + 1), []);
-  useDisconnectedPolling(reloadDashboard, connected);
 
   useEffect(() => {
     let active = true;
@@ -135,30 +131,12 @@ export default function ProviderDashboard() {
     function handleBookingStatus(event) {
       const update = event.detail;
       if (!update?.bookingId || !update.status) return;
-      setDashboard((current) => {
-        if (!current) return current;
-        const jobs = current.jobs.map((booking) => booking._id === update.bookingId
-          ? {
-            ...booking,
-            status: update.status,
-            statusHistory: [
-              ...(Array.isArray(booking.statusHistory) ? booking.statusHistory : []),
-              {
-                status: update.status,
-                changedByRole: update.status === "Cancelled" ? "Customer" : "Provider",
-                changedAt: update.changedAt,
-                note: ""
-              }
-            ]
-          }
-          : booking);
-        return { ...current, jobs };
-      });
+      reloadDashboard();
     }
 
     window.addEventListener("sahulat:booking:status", handleBookingStatus);
     return () => window.removeEventListener("sahulat:booking:status", handleBookingStatus);
-  }, []);
+  }, [reloadDashboard]);
 
   const cards = [
     { key: "newJobs", label: copy.dashboard.newJobs, color: "text-saffron" },

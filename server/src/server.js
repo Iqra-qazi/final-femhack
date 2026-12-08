@@ -5,6 +5,10 @@ const { config, validateConfig } = require("./config/env");
 const attachSockets = require("./sockets");
 
 async function startServer() {
+  if (process.env.VERCEL) {
+    throw new Error("src/server.js is local-only; Vercel uses api/index.js.");
+  }
+
   validateConfig();
   await connectDB();
   console.log("MongoDB connected");

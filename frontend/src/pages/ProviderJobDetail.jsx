@@ -7,8 +7,6 @@ import StatusChip from "../components/StatusChip.jsx";
 import api from "../lib/api.js";
 import { formatDateTime, formatPrice } from "../lib/bookingUtils.js";
 import { translations } from "../lib/i18n.js";
-import { useSocket } from "../lib/socket.js";
-import useDisconnectedPolling from "../hooks/useDisconnectedPolling.js";
 
 const NEXT_STATUS = Object.freeze({
   Requested: "Accepted",
@@ -28,8 +26,6 @@ export default function ProviderJobDetail() {
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
-  const { connected } = useSocket();
-  useDisconnectedPolling(() => setReloadKey((key) => key + 1), connected);
   const statusCopy = translations[language].customer.statuses;
   const roleCopy = translations[language].customer.roles;
 
@@ -37,19 +33,7 @@ export default function ProviderJobDetail() {
     function handleBookingStatus(event) {
       const update = event.detail;
       if (update?.bookingId !== id || typeof update.status !== "string" || !update.changedAt) return;
-      setBooking((current) => current ? ({
-        ...current,
-        status: update.status,
-        statusHistory: [
-          ...(Array.isArray(current.statusHistory) ? current.statusHistory : []),
-          {
-            status: update.status,
-            changedByRole: update.status === "Cancelled" ? "Customer" : "Provider",
-            changedAt: update.changedAt,
-            note: ""
-          }
-        ]
-      }) : current);
+      setReloadKey((key) => key + 1);
     }
 
     window.addEventListener("sahulat:booking:status", handleBookingStatus);

@@ -6,8 +6,6 @@ import Skeleton from "../components/Skeleton.jsx";
 import api from "../lib/api.js";
 import { formatDateTime, formatPrice } from "../lib/bookingUtils.js";
 import StatusChip from "../components/StatusChip.jsx";
-import { useSocket } from "../lib/socket.js";
-import useDisconnectedPolling from "../hooks/useDisconnectedPolling.js";
 
 const inputClass = "mt-2 min-h-12 w-full rounded-xl border border-lilac/25 bg-ink px-4 py-3 text-sm text-cream outline-none transition focus:border-saffron focus:ring-2 focus:ring-saffron/20";
 
@@ -20,7 +18,6 @@ export default function CustomerWallet() {
   const [topupError, setTopupError] = useState("");
   const [success, setSuccess] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
-  const { socket, connected } = useSocket();
   const {
     register,
     handleSubmit,
@@ -45,23 +42,21 @@ export default function CustomerWallet() {
   }, [reloadKey, refreshWallet]);
 
   useEffect(() => {
-    if (!socket) return undefined;
-    const handleWalletUpdate = (update) => {
+    const handleWalletUpdate = (event) => {
+      const update = event.detail;
       if (Number.isSafeInteger(update?.balance)) {
         setWallet((current) => ({ ...current, balance: update.balance }));
       }
     };
-    socket.on("wallet:update", handleWalletUpdate);
-    return () => socket.off("wallet:update", handleWalletUpdate);
-  }, [socket]);
+    window.addEventListener("sahulat:wallet:update", handleWalletUpdate);
+    return () => window.removeEventListener("sahulat:wallet:update", handleWalletUpdate);
+  }, []);
 
   useEffect(() => {
     const handlePaymentSuccess = () => refreshWallet();
     window.addEventListener("sahulat:payment:succeeded", handlePaymentSuccess);
     return () => window.removeEventListener("sahulat:payment:succeeded", handlePaymentSuccess);
   }, [refreshWallet]);
-
-  useDisconnectedPolling(refreshWallet, connected);
 
   async function onTopup(values) {
     setTopupError("");

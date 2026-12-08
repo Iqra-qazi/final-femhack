@@ -2,7 +2,9 @@ const mongoose = require("mongoose");
 
 const documentSchema = new mongoose.Schema({
   url: { type: String, required: true, trim: true },
-  name: { type: String, required: true, trim: true }
+  name: { type: String, required: true, trim: true },
+  storageProvider: { type: String, enum: ["local", "cloudinary"], default: "local" },
+  publicId: { type: String, default: "" }
 }, { _id: false });
 
 const providerProfileSchema = new mongoose.Schema({
@@ -18,7 +20,7 @@ const providerProfileSchema = new mongoose.Schema({
     required: true
   },
   rejectionReason: { type: String, default: "", trim: true }
-});
+}, { timestamps: true });
 
 module.exports = mongoose.models.ProviderProfile
   || mongoose.model("ProviderProfile", providerProfileSchema);

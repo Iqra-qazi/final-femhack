@@ -2,7 +2,7 @@ const path = require("node:path");
 const { isOwner } = require("../middleware/ownership");
 const ProviderProfile = require("../models/ProviderProfile");
 const AppError = require("../utils/AppError");
-const { deleteUploadedFiles } = require("../middleware/upload");
+const { deleteUploadedFiles, uploadFileToCloudinary } = require("../middleware/upload");
 const { emitAdminEvent } = require("../utils/emitter");
 
 function toOwnProfile(profile) {
@@ -31,10 +31,21 @@ async function apply(req, res) {
       throw new AppError(409, "Verified providers cannot re-apply.");
     }
 
-    const uploadedDocuments = files.map((file) => ({
-      url: `/uploads/${file.filename}`,
-      name: path.basename(file.originalname)
-    }));
+    const uploadedDocuments = [];
+    for (const file of files) {
+      const document = {
+        url: `/uploads/${file.filename}`,
+        name: path.basename(file.originalname),
+        storageProvider: "local"
+      };
+      if (process.env.NODE_ENV === "production") {
+        const uploaded = await uploadFileToCloudinary(file);
+        document.url = uploaded.secure_url;
+        document.publicId = uploaded.public_id;
+        document.storageProvider = "cloudinary";
+      }
+      uploadedDocuments.push(document);
+    }
     const documents = uploadedDocuments.length
       ? uploadedDocuments
       : existingProfile?.documents || [];

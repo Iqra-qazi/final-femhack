@@ -26,7 +26,8 @@
     { "key": "bookingId", "value": "replace-with-booking-id" },
     { "key": "providerProfileId", "value": "replace-with-provider-profile-id" },
     { "key": "notificationId", "value": "replace-with-notification-id" },
-    { "key": "idempotencyKey", "value": "" }
+    { "key": "idempotencyKey", "value": "" },
+    { "key": "since", "value": "" }
   ],
   "item": [
     {
@@ -303,6 +304,29 @@
         {
           "name": "PATCH Mark notification read",
           "request": { "method": "PATCH", "url": "{{baseUrl}}/api/notifications/{{notificationId}}/read" }
+        }
+      ]
+    },
+    {
+      "name": "Realtime polling",
+      "item": [
+        {
+          "name": "GET Events since cursor",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": ["text/javascript"],
+                "exec": [
+                  "pm.collectionVariables.set('since', new Date(Date.now() - 60000).toISOString());"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/events?since={{since}}"
+          }
         }
       ]
     }

@@ -27,6 +27,9 @@ const bookingSchema = new mongoose.Schema({
   status: { type: String, enum: BOOKING_STATUSES, default: "Requested", required: true },
   statusHistory: { type: [statusHistorySchema], default: [] },
   paymentStatus: { type: String, enum: ["Unpaid", "Paid"], default: "Unpaid", required: true }
-});
+}, { timestamps: true });
+
+bookingSchema.index({ customer: 1, updatedAt: -1 });
+bookingSchema.index({ provider: 1, updatedAt: -1 });
 
 module.exports = mongoose.models.Booking || mongoose.model("Booking", bookingSchema);

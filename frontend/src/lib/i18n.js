@@ -667,6 +667,7 @@ export const translations = {
         bioPlaceholder: "Describe your experience and services.",
         documents: "Documents (optional)",
         documentsHint: "PDF, JPG/JPEG, or PNG; up to 3 files, 5 MB each.",
+        documentsHintProduction: "Production uploads require Cloudinary; up to 3 files, 1 MB each.",
         chooseFiles: "Choose files or drop them here",
         removeFile: "Remove",
         currentDocuments: "Submitted documents",
@@ -680,6 +681,7 @@ export const translations = {
         areaRequired: "Enter your service area.",
         filesTooMany: "Choose no more than 3 documents.",
         fileTooLarge: "Each document must be 5 MB or smaller.",
+        fileTooLargeProduction: "Each production document must be 1 MB or smaller.",
         fileType: "Use PDF, JPG/JPEG, or PNG files with a matching extension.",
         verifiedLocked: "Verified provider profiles cannot be re-submitted.",
         backDashboard: "Back to dashboard"
@@ -1418,6 +1420,7 @@ export const translations = {
         bioPlaceholder: "اپنے تجربے اور خدمات کے بارے میں بتائیں۔",
         documents: "دستاویزات (اختیاری)",
         documentsHint: "PDF، JPG/JPEG یا PNG؛ زیادہ سے زیادہ 3 فائلیں، ہر ایک 5 MB تک۔",
+        documentsHintProduction: "پروڈکشن اپ لوڈ کے لیے Cloudinary ضروری ہے؛ زیادہ سے زیادہ 3 فائلیں، ہر ایک 1 MB تک۔",
         chooseFiles: "فائل منتخب کریں یا یہاں چھوڑیں",
         removeFile: "ہٹائیں",
         currentDocuments: "جمع شدہ دستاویزات",
@@ -1431,6 +1434,7 @@ export const translations = {
         areaRequired: "اپنا سروس علاقہ درج کریں۔",
         filesTooMany: "زیادہ سے زیادہ 3 دستاویزات منتخب کریں۔",
         fileTooLarge: "ہر دستاویز 5 MB یا اس سے کم ہونی چاہیے۔",
+        fileTooLargeProduction: "پروڈکشن میں ہر دستاویز 1 MB یا اس سے کم ہونی چاہیے۔",
         fileType: "درست ایکسٹینشن کے ساتھ PDF، JPG/JPEG یا PNG فائل استعمال کریں۔",
         verifiedLocked: "تصدیق شدہ پروفائل دوبارہ جمع نہیں کیا جا سکتا۔",
         backDashboard: "ڈیش بورڈ پر واپس"

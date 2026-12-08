@@ -12,9 +12,8 @@ import { useOutletContext } from "react-router-dom";
 import Skeleton from "../components/Skeleton.jsx";
 import api from "../lib/api.js";
 import { formatPrice } from "../lib/bookingUtils.js";
-import { useSocket } from "../lib/socket.js";
 import useAdminRealtimeRefresh from "../hooks/useAdminRealtimeRefresh.js";
-import useDisconnectedPolling from "../hooks/useDisconnectedPolling.js";
+import { useRealtimeStatus } from "../lib/realtime.js";
 import { translations } from "../lib/i18n.js";
 
 const chartColor = "#B8A9FF";
@@ -54,10 +53,9 @@ export default function AdminDashboard() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
-  const { connected } = useSocket();
+  const { connected } = useRealtimeStatus();
   const reload = useCallback(() => setReloadKey((key) => key + 1), []);
   useAdminRealtimeRefresh(reload);
-  useDisconnectedPolling(reload, connected);
 
   useEffect(() => {
     let active = true;

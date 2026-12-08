@@ -6,8 +6,6 @@ import StatusChip from "../components/StatusChip.jsx";
 import api from "../lib/api.js";
 import { BOOKING_STATUSES, formatDateTime, formatPrice } from "../lib/bookingUtils.js";
 import { translations } from "../lib/i18n.js";
-import { useSocket } from "../lib/socket.js";
-import useDisconnectedPolling from "../hooks/useDisconnectedPolling.js";
 
 export default function ProviderJobs() {
   const { language, copy } = useOutletContext();
@@ -18,9 +16,7 @@ export default function ProviderJobs() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
-  const { socket, connected } = useSocket();
   const statusCopy = translations[language].customer.statuses;
-  useDisconnectedPolling(() => setReloadKey((key) => key + 1), connected);
 
   useEffect(() => {
     let active = true;
@@ -48,8 +44,8 @@ export default function ProviderJobs() {
   }, [status, search, reloadKey, copy.jobs.loadError]);
 
   useEffect(() => {
-    if (!socket) return undefined;
-    const handleNewBooking = (preview) => {
+    const handleNewBooking = (event) => {
+      const preview = event.detail;
       if (!preview?.bookingId) return;
       api.get(`/api/bookings/${preview.bookingId}`)
         .then(({ data }) => {
@@ -67,13 +63,13 @@ export default function ProviderJobs() {
         .map((job) => job._id === update.bookingId ? { ...job, status: update.status } : job)
         .filter((job) => !status || job.status === status));
     };
-    socket.on("booking:new", handleNewBooking);
-    socket.on("booking:status", handleBookingStatus);
+    window.addEventListener("sahulat:booking:new", handleNewBooking);
+    window.addEventListener("sahulat:booking:status", handleBookingStatus);
     return () => {
-      socket.off("booking:new", handleNewBooking);
-      socket.off("booking:status", handleBookingStatus);
+      window.removeEventListener("sahulat:booking:new", handleNewBooking);
+      window.removeEventListener("sahulat:booking:status", handleBookingStatus);
     };
-  }, [socket, status, search, copy.jobs.loadError]);
+  }, [status, search, copy.jobs.loadError]);
 
   function applySearch(event) {
     event.preventDefault();

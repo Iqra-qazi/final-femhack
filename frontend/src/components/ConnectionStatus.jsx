@@ -1,10 +1,10 @@
-import { useSocket } from "../lib/socket.js";
+import { useRealtimeStatus } from "../lib/realtime.js";
 import { translations } from "../lib/i18n.js";
 
 export default function ConnectionStatus({ language = "en" }) {
-  const { connected, connecting } = useSocket();
+  const { connected, connecting } = useRealtimeStatus();
   const copy = translations[language].realtime;
-  const label = connected ? copy.connected : connecting ? copy.reconnecting : copy.disconnected;
+  const label = connected ? copy.live : connecting ? copy.reconnecting : copy.disconnected;
   const color = connected ? "bg-firoza" : "bg-terracotta";
 
   return (

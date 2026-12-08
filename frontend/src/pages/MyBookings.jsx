@@ -5,8 +5,6 @@ import { BOOKING_STATUSES } from "../lib/bookingUtils.js";
 import BookingCard from "../components/BookingCard.jsx";
 import EmptyState from "../components/EmptyState.jsx";
 import Skeleton from "../components/Skeleton.jsx";
-import { useSocket } from "../lib/socket.js";
-import useDisconnectedPolling from "../hooks/useDisconnectedPolling.js";
 
 export default function MyBookings() {
   const { language, copy } = useOutletContext();
@@ -20,8 +18,6 @@ export default function MyBookings() {
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
-  const { connected } = useSocket();
-  useDisconnectedPolling(() => setReloadKey((key) => key + 1), connected);
 
   useEffect(() => {
     function handleBookingStatus(event) {
@@ -34,8 +30,16 @@ export default function MyBookings() {
         .filter((booking) => !status || booking.status === status));
     }
 
+    function handleBookingCreated() {
+      setReloadKey((key) => key + 1);
+    }
+
     window.addEventListener("sahulat:booking:status", handleBookingStatus);
-    return () => window.removeEventListener("sahulat:booking:status", handleBookingStatus);
+    window.addEventListener("sahulat:booking:created", handleBookingCreated);
+    return () => {
+      window.removeEventListener("sahulat:booking:status", handleBookingStatus);
+      window.removeEventListener("sahulat:booking:created", handleBookingCreated);
+    };
   }, [status]);
 
   useEffect(() => {

@@ -3,20 +3,44 @@
 ```mermaid
 flowchart LR
     Browser[React + Vite frontend]
-    API[Express API]
-    Socket[Socket.IO attached to Node HTTP server]
+    API[Express API on Vercel Function]
+    LocalAPI[Express API on local HTTP server]
+    Polling[Protected GET /api/events polling]
+    Socket[Local Socket.IO]
     Mongo[(MongoDB Atlas)]
-    Files[(Local server/uploads directory)]
+    LocalFiles[(Local server/uploads directory)]
+    Cloudinary[(Cloudinary production documents)]
 
     Browser -->|Axios REST requests with Bearer JWT| API
+    Browser -->|One poller every 3 s; pauses in hidden tabs| Polling
+    Polling --> API
+    Browser -->|Optional local demo: VITE_REALTIME=socket| Socket
+    Socket --> LocalAPI
     API -->|Mongoose via MONGO_URI; local MongoDB also works for development| Mongo
-    API -->|Multer document uploads| Files
-    API -->|Static /uploads URLs| Browser
-    API -->|Persist first, then emit| Socket
+    LocalAPI -->|Multer disk uploads| LocalFiles
+    LocalAPI -->|Static /uploads URLs| Browser
+    API -->|Multer memory upload then Cloudinary| Cloudinary
+    LocalAPI -->|Persist first, then emit| Socket
     Socket -->|Authenticated live events| Browser
 ```
 
-The frontend uses `VITE_API_URL` as the API origin for REST requests and authenticated Socket.IO connections. One authenticated socket is shared for the signed-in session. The server validates JWTs for protected HTTP routes and socket connections, restricts socket origins to `CLIENT_URL` with credentials enabled, and serves uploaded documents from its local uploads directory. When the socket is disconnected, realtime screens refresh from the API every 15 seconds. `MONGO_URI` may point to MongoDB Atlas or a local MongoDB development instance; this repository does not provision cloud infrastructure.
+The frontend uses `VITE_API_URL` as the API origin for REST requests. Production
+uses one authenticated polling loop against `GET /api/events?since=<ISO time>`
+every three seconds, pausing in hidden tabs and backing off to ten seconds on
+request errors. The API filters booking changes by the authenticated user's
+role and returns that user's new notifications, unread count, and (for
+Customers) wallet balance. An Admin response signals when dashboard statistics
+should be refreshed. The polling endpoint limits booking changes and new
+notifications to 100 each.
+
+Local development can opt into one authenticated Socket.IO connection with
+`VITE_REALTIME=socket`; the Vercel function does not attach or start Socket.IO.
+The server validates JWTs for protected HTTP routes and local socket
+connections, restricts CORS origins to `CLIENT_URL`, and stores notifications
+before emitting socket events. Local document uploads use the server's uploads
+directory; production uses Cloudinary when all `CLOUDINARY_*` variables are
+configured. `MONGO_URI` may point to MongoDB Atlas or a local MongoDB
+development instance; this repository does not provision cloud infrastructure.
 
 ## Socket events
 

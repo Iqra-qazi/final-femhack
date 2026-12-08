@@ -2,9 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
 import useAuthLanguage from "../hooks/useAuthLanguage.js";
-import useDisconnectedPolling from "../hooks/useDisconnectedPolling.js";
 import api from "../lib/api.js";
-import { useSocket } from "../lib/socket.js";
 import { formatPrice } from "../lib/bookingUtils.js";
 import ConnectionStatus from "./ConnectionStatus.jsx";
 import NotificationBell from "./NotificationBell.jsx";
@@ -24,7 +22,6 @@ export default function CustomerLayout() {
   const copy = translations[language].customer;
   const languageCopy = translations[language].language;
   const navigate = useNavigate();
-  const { socket, connected } = useSocket();
   const [balance, setBalance] = useState(user?.walletBalance ?? null);
   const [balanceUnavailable, setBalanceUnavailable] = useState(false);
   const refreshBalance = useCallback(async () => {
@@ -38,19 +35,17 @@ export default function CustomerLayout() {
   }, []);
 
   useEffect(() => {
-    refreshBalance().catch(() => {});
+    refreshBalance();
   }, [refreshBalance]);
 
   useEffect(() => {
-    if (!socket) return undefined;
-    const handleWalletUpdate = (update) => {
+    const handleWalletUpdate = (event) => {
+      const update = event.detail;
       if (Number.isSafeInteger(update?.balance)) setBalance(update.balance);
     };
-    socket.on("wallet:update", handleWalletUpdate);
-    return () => socket.off("wallet:update", handleWalletUpdate);
-  }, [socket]);
-
-  useDisconnectedPolling(refreshBalance, connected);
+    window.addEventListener("sahulat:wallet:update", handleWalletUpdate);
+    return () => window.removeEventListener("sahulat:wallet:update", handleWalletUpdate);
+  }, []);
 
   function handleLogout() {
     logout();
